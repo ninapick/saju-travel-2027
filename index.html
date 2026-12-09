@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 사주 여행 카드</title>
+<meta name="claude:search" content="양력이나 음력 생년월일시를 입력하면 사주팔자와 오행을 계산해 2027년 정미년의 흐름을 풀어주고, 운이 맞는 여행지를 타로 카드처럼 뽑아주는 페이지입니다. 분홍 망토를 쓴 양 점술사가 안내하고, 금박 테두리의 라벤더 카드 세 장 중 하나를 고르면 카드가 하나로 합쳐져 크게 뒤집히며 여행지 풍경 일러스트가 나타납니다. 운세 카드, 타로 점, 여행지 추천 뽑기와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a cute new-year fortune booth, dreamy and sparkly
+   IDEA a tarot reading table run by the 2027 sheep in a pink hood; gold-foil lavender cards
+   PICTURE the hooded sheep fortune-teller + three fanned tarot cards that merge, leap forward and flip into a painted travel scene
+   COLOUR blush pink ground, lavender table, gold foil, plum ink; five element colours on tiles
+   TYPE Jua display + Gowun Dodum text
+   LAYOUT laptop: title + mascot band, form column left of card table; phone: title, mascot, cards, form, result */
+:root{--bg:#fff0f5;--ink:#3a1f4f;--soft:#77608a;--band:#ffc6d9;--panel:#ffffff;--line:#f3cfe0;--tink:#2f1a57;--tsoft:#5a3f86;--tbl:linear-gradient(165deg,#d6c2fb 0%,#c3a8f1 45%,#f2cbe6 100%);--gold:#e7b84f;--pink:#ff7fa8;--wood:#3fae6f;--fire:#ff5c62;--earth:#e09a2f;--metal:#8f9bb0;--water:#3f86e6}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fff0f5,#1d1430);--ink:light-dark(#3a1f4f,#fbeff8);--soft:light-dark(#77608a,#c9b6dc);--band:light-dark(#ffc6d9,#3d2150);--panel:light-dark(#ffffff,#2a1d3d);--line:light-dark(#f3cfe0,#4b3561);--tbl:linear-gradient(165deg,#d6c2fb 0%,#c3a8f1 45%,#f2cbe6 100%);--tink:light-dark(#2f1a57,#fff4fb);--tsoft:light-dark(#5a3f86,#e2cdf2);--gold:#e7b84f;--pink:#ff7fa8;--wood:#3fae6f;--fire:#ff5c62;--earth:#e09a2f;--metal:#8f9bb0;--water:#3f86e6}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{--tbl:linear-gradient(165deg,#33245e 0%,#4a2f73 55%,#6a3a6e 100%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tbl:linear-gradient(165deg,#33245e 0%,#4a2f73 55%,#6a3a6e 100%)}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--band);padding:26px 0 0;position:relative;overflow:hidden}
+.deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:end;position:relative}
+h1{font-size:clamp(34px,5vw,52px);color:light-dark(#4a1640,#ffe2ef);text-wrap:balance}
+.lede{margin:10px 0 22px;max-width:36em;color:light-dark(#5a2a4e,#f3cfe3);font-size:17px}
+.mascot{width:250px;height:218px;display:block}
+.bubble{position:absolute;right:calc(max(4vw,16px) + 214px);top:18px;background:var(--panel);color:var(--ink);border-radius:18px;padding:8px 14px;font-family:Jua;font-size:15px;box-shadow:0 3px 0 var(--line);white-space:nowrap}
+.bubble::after{content:"";position:absolute;right:-8px;bottom:10px;border:8px solid transparent;border-left-color:var(--panel)}
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;padding-block:24px 40px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:20px}
+.panel h2{font-size:24px;margin-bottom:12px}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+input[type=text],input[type=time],input[type=number]{width:100%;font:16px "Gowun Dodum",sans-serif;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:46px}
+input[type=number]{padding:11px 6px;text-align:center;-moz-appearance:textfield}
+.ymd{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px;align-items:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg label{margin:0;font-weight:400}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:10px;cursor:pointer;font-family:Jua;font-size:17px}
+.seg input:checked+span{background:var(--pink);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--gold)}
+.conv{font-size:14px;margin:8px 0 0;color:var(--soft);min-height:1.4em}
+.conv.err{color:var(--fire);font-weight:700}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px;cursor:pointer}
+.chk[hidden]{display:none}
+.chk input{width:20px;height:20px;accent-color:var(--pink)}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+.btn{font-family:Jua;font-size:19px;border:0;border-radius:16px;padding:12px 18px;min-height:50px;cursor:pointer;background:var(--pink);color:#fff;box-shadow:0 4px 0 #d45a85;width:100%;margin-top:18px;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d45a85}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.deal{background:#ffc94d;color:#3a1f4f;box-shadow:0 4px 0 #d69a1c}
+.hact{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 22px}
+.hact .btn{width:auto;margin:0;font-size:17px;min-height:46px;padding:10px 16px}
+.msg{min-height:1.4em;font-size:14px;margin:8px 0 0}
+.hact .msg{margin:0;color:light-dark(#5a2a4e,#f3cfe3)}
+.pk-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pk-act .btn{width:auto;margin:0;font-size:17px}
+.rv-msg{color:#ffe9a8}
+.sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(30,12,50,.72)}
+.sheet[hidden]{display:none}
+.sheet .box{background:var(--panel);color:var(--ink);border-radius:22px;padding:18px;max-width:min(420px,100%);max-height:100%;overflow:auto;text-align:center}
+.sheet img{max-width:100%;max-height:62svh;border-radius:16px;display:block;margin:0 auto 10px}
+.sheet textarea{width:100%;min-height:110px;font:16px "Gowun Dodum",sans-serif;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
+.sheet .btn{width:auto;margin-top:12px}
+.table{background:var(--tbl);border-radius:26px;padding:22px clamp(14px,3vw,30px) 24px;color:var(--tink);position:relative;overflow:hidden}
+.table h2{font-size:26px;position:relative}
+.table .sub{color:var(--tsoft);margin:6px 0 0;font-size:15px;position:relative}
+.spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,22px);margin:26px auto 14px;max-width:600px;position:relative}
+.card{aspect-ratio:300/460;perspective:1000px;cursor:pointer;border:0;background:none;padding:0;border-radius:16px;position:relative}
+.card:nth-child(1){transform:rotate(-8deg) translateY(18px)}
+.card:nth-child(2){transform:translateY(-4px)}
+.card:nth-child(3){transform:rotate(8deg) translateY(18px)}
+.inner{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.card.up .inner,.big.up .inner{transform:rotateY(180deg)}
+.card:not(.up):hover .inner{transform:translateY(-12px)}
+.card:not(.up):hover .face.back{box-shadow:0 0 0 3px #fff3c0,0 0 28px 6px rgba(255,236,170,.8)}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 10px 22px rgba(60,20,90,.35)}
+.face svg{width:100%;height:100%;display:block}
+.front{transform:rotateY(180deg)}
+.cap{position:absolute;left:8%;right:8%;bottom:7%;text-align:center;color:#fff;display:flex;flex-direction:column;gap:3px;align-items:center;text-shadow:0 1px 6px rgba(20,5,40,.6)}
+.cap .el{font-family:Jua;font-size:13px;border-radius:99px;padding:1px 9px;text-shadow:none}
+.cap .nm{font-family:Jua;font-size:clamp(14px,2.3vw,21px);line-height:1.12}
+.cap .ct{font-size:13px;opacity:.9}
+.card.dim{opacity:.4;filter:saturate(.4)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px;position:relative}
+.actions .btn{width:auto;margin:0}
+.toast{min-height:1.5em;font-size:14px;color:var(--tsoft);text-align:center;margin-top:8px;position:relative}
+.ov{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:16px;overflow-y:auto;background:radial-gradient(circle at 50% 42%,rgba(255,214,240,.55),rgba(52,26,92,.94) 68%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);overflow:hidden}
+.ov[hidden]{display:none}
+.rays{position:fixed;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(rgba(255,240,190,.32) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 75%);mask:radial-gradient(closest-side,#000 10%,transparent 75%);opacity:0;transform:scale(.3);transition:opacity .6s,transform .9s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.ov.done .rays{opacity:1;transform:scale(1);animation:spin 40s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.big{flex:none;width:min(70vw,300px,max(150px,calc((100svh - 330px)*.652)));aspect-ratio:300/460;perspective:1400px;position:relative;z-index:1}
+.big .face{border-radius:20px;box-shadow:0 0 0 2px rgba(255,243,192,.8),0 20px 60px rgba(30,0,60,.55),0 0 70px rgba(255,230,160,.55)}
+.big .cap .nm{font-size:clamp(22px,4.4svh,30px)}
+.big .cap .ct{font-size:15px}
+.rv-text{text-align:center;color:#fff;position:relative;z-index:1;opacity:0;transform:translateY(14px);transition:opacity .5s .1s,transform .5s .1s;max-width:30em}
+.ov.done .rv-text{opacity:1;transform:none}
+.rv-k{font-family:Jua;color:#ffe9a8;margin:0;font-size:17px}
+.rv-text p{margin:4px 0}
+.rv-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.rv-btns .btn{width:auto;margin:0}
+.spk{position:fixed;width:16px;height:16px;left:50%;top:42%;margin:-8px;background:#fff3b8;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);z-index:60;pointer-events:none}
+.pk-act .btn{flex:1 1 auto;white-space:nowrap}
+.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pick pick" "saju flow";gap:20px;margin-top:22px;align-items:start}
+.result>.panel:first-child{grid-area:saju}.flow{grid-area:flow}.pick{grid-area:pick}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.pillars .hd{font-size:13px;color:var(--soft)}
+.tile{border-radius:12px;color:#fff;padding:6px 2px;font-family:Jua;line-height:1.1;margin-top:6px}
+.tile b{display:block;font-size:clamp(24px,3vw,32px);font-weight:400}
+.tile small{font-size:13px;font-family:"Gowun Dodum"}
+.tile.none{background:var(--line);color:var(--soft)}
+.day{outline:3px solid var(--gold);outline-offset:1px}
+.bars{display:grid;gap:8px;margin-top:16px}
+.bar{display:grid;grid-template-columns:3.6em minmax(0,1fr) 2.4em;gap:8px;align-items:center;font-size:15px}
+.bar .tr{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:99px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{border-radius:99px;padding:3px 11px;font-size:14px;background:var(--bg);border:2px solid var(--line)}
+.flow h3,.pick h3{font-size:22px;margin:0 0 8px}
+.flow p,.pick p{margin:6px 0}
+.pk{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;align-items:start}
+.thumb{aspect-ratio:300/460;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px rgba(60,20,90,.25)}
+.thumb svg{width:100%;height:100%;display:block}
+.pick dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0 0}
+.pick dt{font-weight:700;white-space:nowrap}
+.pick dd{margin:0}
+.empty{color:var(--soft);padding:18px;text-align:center;border:2px dashed var(--line);border-radius:16px}
+footer{padding:20px 0 34px;color:var(--soft);font-size:13px;text-align:center}
+.wood{background:var(--wood)}.fire{background:var(--fire)}.earth{background:var(--earth)}.metal{background:var(--metal)}.water{background:var(--water)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.mascot .float{animation:bob 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.mascot .float,.ov.done .rays{animation:none}.inner{transition:none}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);gap:18px}.table{scroll-margin-top:12px}.result{grid-template-columns:minmax(0,1fr);grid-template-areas:"pick" "flow" "saju"}}
+@media(min-width:901px){.formcol .panel{position:sticky;top:16px}}
+@media(max-width:600px){header{padding-top:18px}.lede{font-size:15px;margin:8px 0 14px}.hact{margin-bottom:16px}.panel{padding:16px;border-radius:18px}.table{padding:18px 12px 20px;border-radius:20px}.table h2{font-size:22px}main{padding-block:16px 28px}.pk-act .btn{flex:1 1 100%}.top{grid-template-columns:minmax(0,1fr) 128px}.mascot{width:128px;height:112px}.bubble{display:none}.spread .cap .ct{display:none}.pk{grid-template-columns:90px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gdefs">
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c7"/><stop offset=".4" stop-color="#e9bb55"/><stop offset=".65" stop-color="#fff0b0"/><stop offset="1" stop-color="#c08a2c"/></linearGradient>
+  <linearGradient id="backG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcc8fc"/><stop offset=".5" stop-color="#bc9ef0"/><stop offset="1" stop-color="#ecc6ef"/></linearGradient>
+  <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0c33" stop-opacity="0"/><stop offset=".55" stop-color="#1c0c33" stop-opacity=".6"/><stop offset="1" stop-color="#1c0c33" stop-opacity=".88"/></linearGradient>
+  <symbol id="spk" viewBox="-10 -10 20 20"><path d="M0 -10 Q1.3 -1.3 10 0 Q1.3 1.3 0 10 Q-1.3 1.3 -10 0 Q-1.3 -1.3 0 -10Z"/></symbol>
+</defs></svg>
+<header>
+  <svg class="deco" id="hdeco" aria-hidden="true"></svg>
+  <div class="wrap top">
+    <div>
+      <h1>사주로 뽑는<br>2027 행운 여행 카드</h1>
+      <p class="lede">정미년, 양의 해. 태어난 날의 여덟 글자를 풀어 올해 기운과 잘 맞는 여행지를 타로 카드로 뽑아드려요.</p>
+      <div class="hact"><button class="btn ghost" type="button" data-act="share">친구에게 공유하기</button><span class="msg" aria-live="polite"></span></div>
+    </div>
+    <svg class="mascot" viewBox="0 0 240 210" aria-label="분홍 망토를 쓰고 하트 지팡이를 든 양 점술사 미미">
+      <defs>
+        <linearGradient id="cloak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbcd2"/><stop offset="1" stop-color="#f489ae"/></linearGradient>
+        <radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f3d9ff"/><stop offset="1" stop-color="#b48ce8"/></radialGradient>
+      </defs>
+      <ellipse cx="120" cy="204" rx="96" ry="7" fill="rgba(90,30,70,.18)"/>
+      <g class="float">
+        <path d="M58 204 Q62 150 120 132 Q178 150 182 204Z" fill="url(#cloak)" stroke="#e7b84f" stroke-width="2.5"/>
+        <path d="M64 108 Q60 50 92 30 L84 6 Q100 10 108 24 Q120 20 132 24 Q140 10 156 6 L148 30 Q180 50 176 108 Q172 140 120 146 Q68 140 64 108Z" fill="#ffadc8" stroke="#e7b84f" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M91 26 L87 12 Q97 15 102 23Z" fill="#ffd8e5"/><path d="M149 26 L153 12 Q143 15 138 23Z" fill="#ffd8e5"/>
+        <ellipse cx="120" cy="98" rx="45" ry="41" fill="#ea7fa2"/>
+        <ellipse cx="120" cy="102" rx="38" ry="34" fill="#fff7ef"/>
+        <g fill="#fffdf8" stroke="#f1dde3" stroke-width="1.5"><circle cx="94" cy="76" r="10"/><circle cx="107" cy="72" r="11"/><circle cx="120" cy="71" r="11"/><circle cx="133" cy="72" r="11"/><circle cx="146" cy="76" r="10"/></g>
+        <ellipse cx="104" cy="105" rx="7" ry="8.5" fill="#3a2440"/><ellipse cx="136" cy="105" rx="7" ry="8.5" fill="#3a2440"/>
+        <circle cx="106.5" cy="101.5" r="2.8" fill="#fff"/><circle cx="102" cy="108" r="1.3" fill="#fff"/><circle cx="138.5" cy="101.5" r="2.8" fill="#fff"/><circle cx="134" cy="108" r="1.3" fill="#fff"/>
+        <ellipse cx="91" cy="116" rx="7" ry="4" fill="#ffb0c4"/><ellipse cx="149" cy="116" rx="7" ry="4" fill="#ffb0c4"/>
+        <ellipse cx="120" cy="112" rx="2.2" ry="1.6" fill="#ff8fab"/>
+        <path d="M114 116 q3 4 6 0 q3 4 6 0" stroke="#3a2440" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M120 140 L103 131 L105 150Z M120 140 L137 131 L135 150Z" fill="#ff8fb1"/>
+        <path d="M120 129 l3.5 7 7.5 1 -5.5 5 1.5 7.5 -7 -3.5 -7 3.5 1.5 -7.5 -5.5 -5 7.5 -1z" fill="#ffd45e" stroke="#c08a2c" stroke-width="1"/>
+        <path d="M70 198 L52 120" stroke="#e7b84f" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M50 116 C30 102 36 84 50 95 C64 84 70 102 50 116Z" fill="#ff9cbf" stroke="#e7b84f" stroke-width="2.5"/>
+        <ellipse cx="44" cy="99" rx="3" ry="4.5" fill="#fff" opacity=".7"/>
+        <path d="M53 124 l-9 -5 1 9z M53 124 l9 -5 -1 9z" fill="#ff8fb1"/>
+        <circle cx="62" cy="162" r="9" fill="#fff7ef" stroke="#f1dde3" stroke-width="1.5"/>
+        <circle cx="150" cy="190" r="9" fill="#fff7ef" stroke="#f1dde3" stroke-width="1.5"/>
+        <path d="M190 204 h40 l-7 -12 h-26z" fill="#e7b84f"/>
+        <circle cx="210" cy="168" r="24" fill="url(#ball)" stroke="#fff" stroke-width="2"/>
+        <path d="M198 158 q6 -8 14 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+        <use href="#spk" x="14" y="30" width="16" height="16" fill="#fff3b0"/><use href="#spk" x="202" y="34" width="20" height="20" fill="#fff3b0"/><use href="#spk" x="226" y="120" width="10" height="10" fill="#fff3b0"/>
+      </g>
+    </svg>
+  </div>
+  <div class="bubble" id="bubble">카드를 한 장 골라 보세요!</div>
+</header>
+
+<div class="wrap">
+<main>
+  <section class="formcol">
+    <form class="panel" id="f" autocomplete="off">
+      <h2>내 사주 입력</h2>
+      <label for="nm">이름 또는 닉네임</label>
+      <input type="text" id="nm" maxlength="12" placeholder="여행자">
+      <label>달력</label>
+      <div class="seg" role="radiogroup" aria-label="달력 종류">
+        <label><input type="radio" name="cal" id="calS" value="s" checked><span>양력</span></label>
+        <label><input type="radio" name="cal" id="calL" value="l"><span>음력</span></label>
+      </div>
+      <label for="by">생년월일</label>
+      <div class="ymd">
+        <input type="number" id="by" min="1920" max="2026" inputmode="numeric" aria-label="태어난 해"><span>년</span>
+        <input type="number" id="bm" min="1" max="12" inputmode="numeric" aria-label="태어난 달"><span>월</span>
+        <input type="number" id="bdd" min="1" max="31" inputmode="numeric" aria-label="태어난 날"><span>일</span>
+      </div>
+      <label class="chk" id="leapRow" hidden><input type="checkbox" id="leap"> 윤달이에요</label>
+      <p class="conv" id="conv" aria-live="polite"></p>
+      <label for="bt">태어난 시간</label>
+      <input type="time" id="bt">
+      <label class="chk"><input type="checkbox" id="nt"> 태어난 시간을 몰라요</label>
+      <button class="btn" type="submit">사주 풀고 카드 섞기</button>
+      <p class="note">처음 보이는 값은 예시예요. 음력은 양력으로 바꿔서 계산해요. 절기는 실제 절입 시각으로, 시간은 한국 표준시 30분 보정(1987·88년 서머타임 반영)으로 계산한 간이 풀이이며 재미로 봐 주세요.</p>
+    </form>
+  </section>
+
+  <section>
+    <div class="table" id="table">
+      <svg class="deco" id="tdeco" aria-hidden="true"></svg>
+      <h2 id="tt">세 장 중 마음이 가는 카드를 골라요</h2>
+      <p class="sub">카드 속 여행지는 내 사주에 필요한 오행 쪽으로 더 잘 나오도록 섞여 있어요.</p>
+      <div class="spread" id="spread"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="again">다시 섞기</button>
+        <button class="btn ghost" type="button" id="copy">결과 복사</button>
+      </div>
+      <div class="toast" id="toast" aria-live="polite"></div>
+    </div>
+
+    <div class="result">
+      <div class="panel">
+        <h3 class="jua" style="font-size:22px;margin-bottom:10px">나의 사주 여덟 글자</h3>
+        <div class="pillars" id="pillars"></div>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div class="panel flow" id="flow"></div>
+      <div class="panel pick" id="pick"></div>
+    </div>
+  </section>
+</main>
+</div>
+<footer>정미년(丁未年) 2027 · 사주 간이 풀이와 여행지 추천은 재미를 위한 것이에요.</footer>
+
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="rvName">
+  <div class="rays"></div>
+  <div class="big" id="big"></div>
+  <div class="rv-text">
+    <p class="rv-k">2027년, 당신을 기다리는 여행지</p>
+    <h2 id="rvName" style="font-size:clamp(28px,5vw,40px)"></h2>
+    <p id="rvSub"></p>
+    <div class="rv-btns"><button class="btn" type="button" data-act="save" id="rvSave">카드 저장하기</button><a class="btn deal" id="rvDeal" href="#" target="_blank" rel="noopener">여행 특가 보러가기</a></div>
+    <div class="rv-btns"><button class="btn ghost" type="button" id="rvGo">풀이 보러 가기</button><button class="btn ghost" type="button" data-act="share">친구에게 공유</button><button class="btn ghost" type="button" id="rvAgain">다시 뽑기</button></div>
+    <p class="msg rv-msg" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="저장과 공유">
+  <div class="box"><div id="sheetBody"></div><button class="btn" type="button" id="sheetClose">닫기</button></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"></script>
+<script>
+{
+const ST="甲乙丙丁戊己庚辛壬癸",STK="갑을병정무기경신임계",BR="子丑寅卯辰巳午未申酉戌亥",BRK="자축인묘진사오미신유술해";
+const SE=["wood","wood","fire","fire","earth","earth","metal","metal","water","water"];
+const BE=["water","earth","wood","wood","earth","fire","fire","earth","metal","metal","earth","water"];
+const EL={wood:"목(木)",fire:"화(火)",earth:"토(土)",metal:"금(金)",water:"수(水)"};
+const ORDER=["wood","fire","earth","metal","water"];
+const gen=e=>ORDER[(ORDER.indexOf(e)+1)%5], ctl=e=>ORDER[(ORDER.indexOf(e)+2)%5], mom=e=>ORDER[(ORDER.indexOf(e)+4)%5];
+const SEASON={wood:"2~3월",fire:"5~6월",earth:"4·7·10월",metal:"8~9월",water:"11~12월"};
+const DM={wood:"쑥쑥 자라는 나무",fire:"반짝이는 불꽃",earth:"든든한 대지",metal:"단단한 보석",water:"유유히 흐르는 물"};
+const FLOW={
+ wood:["표현하고 거두는 해","정미년의 불(火)은 내 재능을 밖으로 꺼내 주고, 흙(土)은 그 결과를 손에 쥐여 줘요. 새로운 취미나 기록을 시작하기 좋고, 여행에서 만든 콘텐츠가 기회로 이어질 수 있어요. 에너지를 너무 쏟으면 지치니 쉬는 날을 꼭 챙기세요."],
+ fire:["내 편이 늘어나는 해","같은 불의 기운이 들어와 자신감과 추진력이 커지고, 흙(土)은 말과 표현에 힘을 실어요. 친구와 함께하는 여행, 새로운 무대에 서는 경험이 잘 맞아요. 고집이 세질 수 있으니 일정은 함께 정해 보세요."],
+ earth:["도움받고 단단해지는 해","불(火)은 나를 데워 주는 배움과 도움의 기운이에요. 귀인을 만나거나 공부가 잘 풀리고, 흙(土)의 기운으로 내 중심도 단단해져요. 느긋한 힐링 여행이나 배우는 여행이 운을 키워 줘요."],
+ metal:["이름이 알려지는 해","불(火)은 나를 단련하는 책임과 명예의 기운, 흙(土)은 그걸 받쳐 주는 지원의 기운이에요. 맡는 역할이 커지고 인정받기 쉬운 해예요. 부담이 클 땐 탁 트인 곳에서 숨을 고르는 여행이 좋아요."],
+ water:["기회가 움직이는 해","불(火)은 내가 다스리는 재물과 기회, 흙(土)은 나를 이끄는 자리와 역할이에요. 일과 돈의 흐름이 활발해지고 새 제안이 들어올 수 있어요. 바쁜 만큼 물가에서 쉬어 가는 여행이 균형을 잡아 줘요."]};
+const D=[
+ ["제주 사려니숲길","한국 제주","wood","초록 리셋","삼나무 숲 사이를 천천히 걸으며 머리를 비우는 여행이에요.","이른 아침 숲길 걷기","초록색 손수건",["morning","forest",0,0]],
+ ["교토 아라시야마","일본","wood","대나무 바람","대나무 숲과 강변 산책길이 새로운 시작의 기운을 북돋아요.","자전거로 사찰 돌기","대나무 젓가락",["golden","bamboo",0,0]],
+ ["발리 우붓","인도네시아","wood","치유와 성장","계단식 논과 정글 속 요가가 지친 몸에 생기를 채워요.","라이스테라스 요가","나무 팔찌",["dawn","terraces",0,0]],
+ ["밴프 국립공원","캐나다","wood","큰 숲 큰 꿈","침엽수림과 호수 사이에서 한 해의 목표가 또렷해져요.","호숫가 카누","솔방울 키링",["day","peaks",1,0]],
+ ["퀸스타운","뉴질랜드","wood","모험 시작","산과 숲, 액티비티가 넘치는 곳에서 용기를 얻어요.","곤돌라 타고 전망대","등산 배지",["sunset","peaks",1,0]],
+ ["담양 죽녹원","한국 전남","wood","곧게 뻗기","곧은 대나무처럼 마음을 바로 세우는 조용한 여행이에요.","죽녹원 산책 후 떡갈비","대나무 부채",["morning","bamboo",0,0]],
+ ["하와이 오아후","미국","fire","햇살 충전","뜨거운 햇살과 파도가 열정과 자신감을 채워 줘요.","다이아몬드 헤드 일출","선글라스",["sunset","beach",1,0]],
+ ["바르셀로나","스페인","fire","열정 폭발","가우디 건축과 축제 같은 거리에서 표현력이 깨어나요.","해 질 녘 벙커 전망","빨간 스카프",["sunset","sagrada",0,1]],
+ ["방콕","태국","fire","반짝 에너지","화려한 사원과 야시장의 활기가 기분을 끌어올려요.","루프톱 야경","금빛 부적",["dusk","stupa",1,0]],
+ ["두바이","아랍에미리트","fire","크게 빛나기","사막의 태양과 빛나는 스카이라인이 야망에 불을 붙여요.","사막 사파리 노을","골드 액세서리",["golden","burj",0,0]],
+ ["강릉 정동진","한국 강원","fire","새해 첫 해","바다 위로 떠오르는 해를 보며 새 다짐을 세워요.","정동진 해돋이","핫팩과 소원지",["dawn","searise",1,0]],
+ ["세비야","스페인","fire","정열의 리듬","플라멩코와 오렌지 나무 거리에서 마음이 뜨거워져요.","플라멩코 공연","부채",["sunset","giralda",0,0]],
+ ["경주","한국 경북","earth","뿌리 다지기","천 년 고도의 돌길을 걸으며 마음의 중심을 잡아요.","대릉원 노을 산책","황금빛 엽서",["dusk","cheom",0,1]],
+ ["카파도키아","튀르키예","earth","땅 위의 꿈","기암괴석 위로 뜨는 열기구가 묵직한 소원을 실어 날라요.","열기구 투어","도자기 그릇",["dawn","balloons",0,1]],
+ ["시엠립 앙코르와트","캄보디아","earth","오래된 지혜","거대한 사원에서 흔들리지 않는 힘을 받아 와요.","사원 일출 감상","돌 조각 기념품",["dawn","angkor",1,0]],
+ ["세도나","미국","earth","붉은 바위 명상","붉은 바위 협곡의 기운이 불안을 가라앉혀 줘요.","볼텍스 트레킹","원석 팔찌",["sunset","mesa",0,0]],
+ ["안동 하회마을","한국 경북","earth","고요한 쉼","강이 감싸 안은 마을에서 느긋하게 머무르는 여행이에요.","부용대에서 마을 내려다보기","하회탈 마그넷",["golden","village",0,0]],
+ ["마라케시","모로코","earth","흙빛 모험","붉은 흙벽 도시의 시장에서 생활 감각이 살아나요.","메디나 골목 탐험","향신료 주머니",["golden","minaret",0,1]],
+ ["뉴욕","미국","metal","단단한 결단","날카로운 스카이라인이 결단력과 실행력을 길러 줘요.","전망대 야경","은색 키링",["dusk","ny",0,0]],
+ ["싱가포르","싱가포르","metal","정돈된 성공","깔끔한 도시와 금속빛 건축이 계획을 또렷하게 해 줘요.","가든스 바이 더 베이 쇼","메탈 볼펜",["night","mbs",1,0]],
+ ["도쿄","일본","metal","세련된 감각","정교한 디자인과 장인 정신이 실력을 다듬게 해 줘요.","골목 문구점 투어","은수저",["dusk","tokyo",0,0]],
+ ["체르마트","스위스","metal","맑은 정신","하얀 설산의 차가운 공기가 생각을 맑게 정리해 줘요.","마테호른 전망 열차","시계",["alpen","matterhorn",0,0]],
+ ["파리","프랑스","metal","빛나는 품격","정돈된 거리와 예술이 나만의 기준을 세워 줘요.","센강 산책과 미술관","진주 귀걸이",["dusk","eiffel",0,0]],
+ ["홍콩","홍콩","metal","반짝 기회","빽빽한 빛의 도시에서 기회를 잡는 감각이 날카로워져요.","빅토리아 피크 야경","동전 지갑",["night","hk",1,0]],
+ ["몰디브","몰디브","water","깊은 휴식","끝없는 바다 위에서 마음의 물길이 다시 흘러요.","스노클링","파란 유리병",["tropical","bungalows",1,0]],
+ ["노르웨이 피오르","노르웨이","water","고요한 지혜","깊은 물길과 절벽이 생각을 깊고 넓게 만들어 줘요.","피오르 크루즈","니트 모자",["golden","fjord",1,0]],
+ ["오키나와","일본","water","파란 위로","에메랄드빛 바다가 지친 감정을 부드럽게 씻어 줘요.","해변 드라이브","조개 껍데기",["tropical","rockisle",1,0]],
+ ["레이캬비크","아이슬란드","water","신비한 흐름","온천과 오로라가 직감과 영감을 깨워요.","블루라군 온천","오로라 엽서",["aurora","church",0,0]],
+ ["통영","한국 경남","water","바다 마음","섬과 바다가 어우러진 항구에서 여유를 찾아요.","케이블카와 섬 투어","파란 머그컵",["sunset","islands",1,0]],
+ ["베네치아","이탈리아","water","물길 따라","물 위의 도시에서 흐름에 몸을 맡기는 법을 배워요.","곤돌라 타기","유리 공예품",["dusk","venice",1,0]]
+].map(a=>({n:a[0],c:a[1],e:a[2],k:a[3],d:a[4],t:a[5],x:a[6],a:a[7]}));
+
+/* ---------- scene painter ---------- */
+const sd=s=>{let h=11;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483647;return()=>(h=h*16807%2147483647)/2147483647};
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")};
+const P=(pts,f,x="")=>`<polygon points="${pts.map(p=>p.map(n=>Math.round(n*10)/10).join(",")).join(" ")}" fill="${f}" ${x}/>`;
+const pine=(x,b,t,f)=>`<path d="M${x} ${b-t}l${-t*.22} ${t*.4}h${t*.1}l${-t*.12} ${t*.3}h${t*.12}l${-t*.14} ${t*.3}h${t*.52}l${-t*.14} ${-t*.3}h${t*.12}l${-t*.12} ${-t*.3}h${t*.1}z" fill="${f}"/>`;
+const palm=(x,b,t,f)=>{const tx=x-t*.12,ty=b-t;return `<path d="M${x} ${b}Q${x+t*.12} ${b-t*.5} ${tx} ${ty}" stroke="${f}" stroke-width="${t*.06}" fill="none" stroke-linecap="round"/>`+[[-1,.15],[-.6,-.25],[.1,-.3],[.7,-.15],[1,.2],[-.9,-.05]].map(([dx,dy])=>`<path d="M${tx} ${ty}q${dx*t*.3} ${dy*t*.5-t*.12} ${dx*t*.55} ${dy*t*.5+t*.12}" stroke="${f}" stroke-width="${t*.07}" fill="none" stroke-linecap="round"/>`).join("")};
+const wins=(x,y,w,H,r,p)=>{let s="";for(let yy=y+6;yy<y+H-6;yy+=10)for(let xx=x+3;xx<x+w-5;xx+=7)if(r()<p)s+=`<rect x="${xx}" y="${yy}" width="3" height="4" fill="#ffe9a8"/>`;return s};
+const skyline=(h,k,r,mx,p,c=k.sil)=>{let s="",x=-5;while(x<300){const w=16+r()*22,H=30+r()*mx*(1-Math.abs(x-150)/400);s+=`<rect x="${x}" y="${h-H}" width="${w}" height="${H}" fill="${mix(c,k.far,r()*.25)}"/>`+wins(x,h-H,w,H,r,p);x+=w+1}return s};
+const ridge=(b,amp,f,r,n)=>{let d=`M0 ${b}L0 ${b-amp*.5}`;for(let i=1;i<=n;i++){const x=i*300/n;d+=`Q${x-150/n} ${b-amp*(.6+.5*r())} ${x} ${b-amp*(.25+.5*r())}`}return `<path d="${d}L300 ${b}Z" fill="${f}"/>`};
+const SKY={
+ morning:{g:["#8fd3c9","#d6f2df","#fff4d8"],sun:[225,110,24,"#fffbe6"],rays:1,sil:"#1f5a4a",far:"#7fb8a8",rim:"#fff1b8"},
+ golden:{g:["#7a8fe0","#f4b8b0","#ffe1a1"],sun:[85,215,30,"#fff1c2"],rays:1,sil:"#3b2a4f",far:"#b796c2",rim:"#ffd88a"},
+ dawn:{g:["#2c2d73","#c46ca6","#ffc187"],sun:[150,268,40,"#ffd6a0"],stars:1,sil:"#2a1e46",far:"#8b5f9a",rim:"#ffc98f"},
+ day:{g:["#3f9ff0","#9fd4ff","#eaf7ff"],sun:[232,78,22,"#ffffff"],rays:1,sil:"#2c4a6e",far:"#9cc0de",rim:"#ffffff"},
+ alpen:{g:["#4a6fd0","#f3a7c0","#ffe3cf"],sun:[60,90,18,"#fff4e0"],rays:1,sil:"#3c3a6a",far:"#a99bd0",rim:"#ffb3c8"},
+ sunset:{g:["#3b1f63","#e2577a","#ffb35c"],sun:[150,250,44,"#ffe08a"],sil:"#2a1236",far:"#9a3f6e",rim:"#ffcf7a"},
+ dusk:{g:["#1b2160","#6a4fa8","#f39bb5"],moon:[232,70,16],stars:1,sil:"#1a1638",far:"#5a4790",rim:"#ffb6c9"},
+ night:{g:["#080c33","#1d2470","#4b3a8f"],moon:[70,70,18],stars:1,sil:"#0c0d2a",far:"#2e2c6e",rim:"#9fb4ff"},
+ aurora:{g:["#05092a","#0f2a5a","#2d4a7a"],moon:[244,56,12],stars:1,aurora:1,sil:"#070a20",far:"#1c3150",rim:"#a6ffd9"},
+ tropical:{g:["#1aa6e8","#7fdcf2","#fff3d1"],sun:[228,88,26,"#ffffff"],rays:1,sil:"#0f5a5e",far:"#6fc8c8",rim:"#ffffff"}};
+const LM={
+ forest:(h,k,r)=>{let s=`<rect y="${h-70}" width="300" height="70" fill="#fff" opacity=".3"/>`;for(let i=0;i<16;i++)s+=pine(r()*300,h-4,70+r()*50,mix(k.far,k.g[2],.3));for(let i=0;i<11;i++)s+=pine(r()*300,h+6,100+r()*60,"#3d7f66");return s+"|FG|"+[[12,250],[58,200],[246,220],[292,260]].map(([x,t])=>pine(x,480,t,k.sil)).join("")},
+ bamboo:(h,k,r)=>{let s=`<rect y="${h}" width="300" height="200" fill="#2d5a3a"/><path d="M140 ${h}L160 ${h}L235 470L65 470Z" fill="#f4e3b5" opacity=".9"/>`;const cs=["#2f7d4a","#3e9a5a","#5bb36d","#24603b","#6cc27a"];for(let i=0;i<26;i++){let x=r()*300;if(x>116&&x<184)x=x<150?x-70:x+70;const w=5+r()*8,c=cs[i%5];s+=`<rect x="${x}" y="-10" width="${w}" height="480" fill="${c}"/>`;for(let y=20+r()*30;y<470;y+=44)s+=`<rect x="${x-1}" y="${y}" width="${w+2}" height="3" fill="${mix(c,"#000000",.3)}"/>`;for(let j=0;j<3;j++){const y=r()*280,d=r()<.5?-1:1,cx=x+w/2+d*14;s+=`<ellipse cx="${cx}" cy="${y}" rx="17" ry="4" fill="${c}" transform="rotate(${d*25} ${cx} ${y})"/>`}}return "|FG|"+s},
+ terraces:(h,k,r)=>{let s=P([[50,h-20],[130,h-130],[155,h-136],[230,h-20]],mix(k.far,k.g[2],.2));const g=["#4f9c55","#6cb862","#88c96c"];for(let j=0;j<7;j++){const y=h-34+j*30;s+=`<path d="M0 ${y}Q150 ${y-30} 300 ${y+6}V470H0Z" fill="${g[j%3]}"/><path d="M0 ${y}Q150 ${y-30} 300 ${y+6}" stroke="${k.rim}" stroke-width="2" fill="none" opacity=".75"/>`}return s+"|FG|"+palm(30,480,240,k.sil)+palm(272,480,210,k.sil)+palm(246,480,150,k.sil)},
+ peaks:(h,k,r)=>{const m=mix(k.far,k.sil,.45),d=mix(m,"#000000",.25);return P([[0,h],[0,h-90],[45,h-130],[85,h-80],[135,h-200],[185,h-100],[225,h-160],[270,h-90],[300,h-115],[300,h]],m)+P([[135,h-200],[185,h-100],[150,h]],d,'opacity=".6"')+P([[225,h-160],[270,h-90],[235,h]],d,'opacity=".6"')+P([[135,h-200],[118,h-160],[128,h-165],[136,h-152],[146,h-162],[158,h-150]],"#ffffff")+P([[225,h-160],[212,h-135],[222,h-138],[232,h-130],[241,h-135]],"#ffffff")+P([[45,h-130],[30,h-112],[46,h-116],[58,h-108]],"#ffffff")+Array.from({length:14},(_,i)=>pine(i*22+r()*10,h+1,24+r()*22,mix(k.sil,"#0d3b2a",.5))).join("")},
+ matterhorn:(h,k,r)=>{const m=mix(k.far,k.sil,.5);return P([[0,h],[0,h-60],[60,h-90],[120,h-130],[150,h-185],[172,h-240],[186,h-205],[230,h-120],[300,h-80],[300,h]],m)+P([[172,h-240],[186,h-205],[230,h-120],[175,h-60]],mix(m,"#000000",.3),'opacity=".7"')+P([[172,h-240],[158,h-195],[166,h-200],[170,h-182],[182,h-190],[192,h-172],[186,h-205]],"#fff8f2")+`<path d="M120 ${h-130}L150 ${h-185}L172 ${h-240}" stroke="${k.rim}" stroke-width="3" fill="none"/>|FG|<rect y="${h}" width="300" height="200" fill="#eef1fb"/>`+[30,72,200,244].map((x,i)=>{const y=h+34+i%2*16;return `<rect x="${x}" y="${y}" width="34" height="22" fill="#6b4a3a"/>`+P([[x-5,y],[x+17,y-16],[x+39,y]],"#3b2a2a")+`<rect x="${x+6}" y="${y+7}" width="7" height="7" fill="#ffe9a8"/><rect x="${x+21}" y="${y+7}" width="7" height="7" fill="#ffe9a8"/>`}).join("")+[[10,170],[290,150]].map(([x,t])=>pine(x,h+120,t,"#2c4a5e")).join("")},
+ beach:(h,k,r)=>`<path d="M0 ${h}L0 ${h-60}Q30 ${h-100} 70 ${h-92}Q95 ${h-70} 100 ${h-40}Q130 ${h-20} 160 ${h}Z" fill="${mix(k.far,k.sil,.5)}"/>|FG|<path d="M110 470Q210 ${h+70} 310 ${h+40}V470Z" fill="#f6d7a6"/>`+palm(250,h+95,175,k.sil)+palm(288,h+75,135,k.sil),
+ rockisle:(h,k,r)=>`<path d="M132 ${h}Q128 ${h-28} 112 ${h-40}Q118 ${h-64} 150 ${h-66}Q184 ${h-64} 188 ${h-40}Q172 ${h-28} 168 ${h}Z" fill="${k.sil}"/><ellipse cx="150" cy="${h-64}" rx="38" ry="10" fill="#3f9a5a"/>|FG|<path d="M-10 470Q60 ${h+70} 160 470Z" fill="#fbe7c2"/>`+palm(40,h+130,190,k.sil),
+ bungalows:(h,k,r)=>`<path d="M210 ${h}Q236 ${h-22} 268 ${h-18}Q292 ${h-14} 300 ${h}Z" fill="${k.far}"/>`+palm(258,h-6,50,mix(k.far,k.sil,.4))+`|FG|<rect x="0" y="${h+58}" width="300" height="4" fill="#8a5a3c"/>`+[14,74,134,194,254].map(x=>{const y=h+40;return `<rect x="${x+4}" y="${y+12}" width="2" height="22" fill="#6b4a3a"/><rect x="${x+26}" y="${y+12}" width="2" height="22" fill="#6b4a3a"/><rect x="${x}" y="${y-4}" width="32" height="18" fill="#f3e0c0"/>`+P([[x-6,y-2],[x+16,y-22],[x+38,y-2]],"#c98a4b")+`<rect x="${x+12}" y="${y+1}" width="8" height="9" fill="#ffe9a8"/>`}).join(""),
+ sagrada:(h,k,r)=>{let s=skyline(h,k,r,50,.25)+`<rect x="92" y="${h-80}" width="116" height="80" fill="${k.sil}"/>`;[[104,140],[124,185],[150,220],[176,185],[196,140]].forEach(([x,H])=>{s+=P([[x-10,h-70],[x-6,h-H+24],[x,h-H],[x+6,h-H+24],[x+10,h-70]],k.sil)+`<circle cx="${x}" cy="${h-H}" r="4" fill="${k.rim}"/><rect x="${x-1.5}" y="${h-H+40}" width="3" height="${Math.max(20,H-130)}" fill="${k.rim}" opacity=".5"/>`});return s},
+ stupa:(h,k,r)=>{const g=mix(k.sil,"#c79a4a",.35);const pr=(x,H,w)=>`<path d="M${x} ${h-H}L${x-w*.15} ${h-H*.8}Q${x-w*.5} ${h-H*.45} ${x-w*.55} ${h-H*.15}L${x-w*.7} ${h}L${x+w*.7} ${h}L${x+w*.55} ${h-H*.15}Q${x+w*.5} ${h-H*.45} ${x+w*.15} ${h-H*.8}Z" fill="${g}"/>`+[.2,.35,.5,.65].map(t=>`<rect x="${x-w*.55*(1-t*.6)}" y="${h-H*t}" width="${w*1.1*(1-t*.6)}" height="2" fill="${k.rim}" opacity=".8"/>`).join("");return skyline(h,k,r,30,.3)+pr(70,110,60)+pr(230,110,60)+pr(150,215,90)+Array.from({length:12},(_,i)=>`<circle cx="${100+i*9}" cy="${h-4}" r="1.6" fill="${k.rim}"/>`).join("")},
+ burj:(h,k,r)=>{let s="";[[95,90,18],[118,130,16],[186,120,18],[210,80,20],[60,60,22],[240,70,22]].forEach(([x,H,w])=>s+=`<rect x="${x}" y="${h-H}" width="${w}" height="${H}" fill="${mix(k.sil,k.far,.3)}"/>`);s+=P([[136,h],[140,h-110],[143,h-170],[146,h-215],[149,h-255],[150,h-290],[151,h-255],[154,h-215],[157,h-170],[160,h-110],[164,h]],k.sil)+`<path d="M150 ${h-290}L149 ${h-255}L146 ${h-215}L143 ${h-170}L140 ${h-110}L136 ${h}" stroke="${k.rim}" stroke-width="1.5" fill="none"/>`;return s+"|FG|"+[["#e6a35c",h+30,120],["#d48945",h+70,60],["#b9703a",h+110,-20]].map(([c,y,dx])=>`<path d="M-10 470L-10 ${y}Q${100+dx} ${y-50} ${200+dx} ${y}T310 ${y-10}V470Z" fill="${c}"/>`).join("")},
+ searise:(h,k,r)=>`|FG|<path d="M-10 470L-10 ${h+30}Q20 ${h+10} 50 ${h+26}Q80 ${h+20} 96 ${h+60}Q110 ${h+90} 90 470Z" fill="${k.sil}"/><path d="M310 470L310 ${h+50}Q270 ${h+34} 240 ${h+56}Q220 ${h+80} 230 470Z" fill="${k.sil}"/>`+[[70,150],[96,128],[220,160]].map(([x,y])=>`<path d="M${x-8} ${y}q4 -5 8 0q4 -5 8 0" stroke="${k.sil}" stroke-width="2" fill="none"/>`).join(""),
+ giralda:(h,k,r)=>{let s=`<rect x="50" y="${h-70}" width="200" height="70" fill="${k.sil}"/>`+[60,85,110,190,215,240].map(x=>P([[x-6,h-70],[x,h-96],[x+6,h-70]],k.sil)).join("");s+=`<rect x="136" y="${h-190}" width="28" height="190" fill="${k.sil}"/><rect x="140" y="${h-225}" width="20" height="36" fill="${k.sil}"/><rect x="144" y="${h-248}" width="12" height="24" fill="${k.sil}"/>`+P([[146,h-248],[150,h-268],[154,h-248]],k.sil)+`<path d="M136 ${h-190}V${h}" stroke="${k.rim}" stroke-width="2"/>`+[h-160,h-120,h-80].map(y=>`<rect x="146" y="${y}" width="8" height="14" rx="4" fill="${k.rim}" opacity=".6"/>`).join("")+`<rect x="146" y="${h-218}" width="8" height="14" rx="4" fill="#ffe9a8"/>`;return s+"|FG|"+[30,90,210,270].map(x=>`<rect x="${x-3}" y="${h+40}" width="6" height="60" fill="#3a2a2a"/><circle cx="${x}" cy="${h+30}" r="28" fill="#2f5a3a"/>`+[0,1,2,3,4].map(()=>`<circle cx="${x-16+r()*32}" cy="${h+14+r()*30}" r="3.5" fill="#ff9a2f"/>`).join("")).join("")},
+ cheom:(h,k,r)=>`<path d="M-20 ${h}Q30 ${h-70} 90 ${h}Z" fill="${mix(k.far,k.sil,.4)}"/><path d="M190 ${h}Q250 ${h-90} 320 ${h}Z" fill="${mix(k.far,k.sil,.5)}"/><path d="M60 ${h}Q105 ${h-40} 140 ${h}Z" fill="${mix(k.far,k.sil,.7)}"/><path d="M128 ${h}L132 ${h-60}Q137 ${h-110} 140 ${h-122}L160 ${h-122}Q163 ${h-110} 168 ${h-60}L172 ${h}Z" fill="${k.sil}"/>`+[1,2,3,4,5,6,7,8].map(i=>`<path d="M${129+i*1.2} ${h-i*14}H${171-i*1.2}" stroke="${k.rim}" stroke-width="1" opacity=".35"/>`).join("")+`<rect x="138" y="${h-132}" width="24" height="10" fill="${k.sil}"/><rect x="146" y="${h-80}" width="9" height="9" fill="#ffe9a8"/>`,
+ balloons:(h,k,r)=>{let s="";for(let i=0;i<9;i++){const x=r()*300,H=60+r()*100;s+=`<path d="M${x-14} ${h}L${x-6} ${h-H+12}Q${x} ${h-H-6} ${x+6} ${h-H+12}L${x+14} ${h}Z" fill="${mix(k.far,k.sil,.35+r()*.4)}"/><ellipse cx="${x}" cy="${h-H+8}" rx="10" ry="6" fill="${k.sil}"/>`}const cs=["#ff6b8a","#ffc83d","#6fd3ff","#b58cff","#ff9a5c","#7ee0a8"];const bs=Array.from({length:9},(_,i)=>[20+r()*260,40+r()*(h-150),8+r()*20,cs[i%6]]).sort((a,b)=>a[2]-b[2]);return s+bs.map(([x,y,z,c])=>`<g transform="translate(${x} ${y}) scale(${z/10})"><path d="M-2 6C-13 -2 -12 -22 0 -22C12 -22 13 -2 2 6Z" fill="${c}"/><ellipse cx="0" cy="-9" rx="4" ry="12" fill="#fff" opacity=".3"/><rect x="-2.5" y="8" width="5" height="4" fill="#5a3a2a"/></g>`).join("")},
+ angkor:(h,k,r)=>{const t=(x,H)=>{const w=H*.2;return `<path d="M${x-w} ${h-30}Q${x-w*1.15} ${h-30-H*.6} ${x} ${h-30-H}Q${x+w*1.15} ${h-30-H*.6} ${x+w} ${h-30}Z" fill="${k.sil}"/>`+[.25,.45,.65].map(q=>`<path d="M${x-w*(1-q*.5)} ${h-30-H*q}H${x+w*(1-q*.5)}" stroke="${k.rim}" opacity=".5"/>`).join("")};return palm(20,h,95,k.sil)+palm(282,h,115,k.sil)+`<rect x="40" y="${h-30}" width="220" height="30" fill="${k.sil}"/>`+t(80,70)+t(220,70)+t(112,100)+t(188,100)+t(150,150)},
+ mesa:(h,k,r)=>{const a="#c4583a",b="#8f3a2a";return P([[0,h],[0,h-50],[40,h-60],[70,h-60],[90,h]],mix(a,k.far,.5))+P([[200,h],[215,h-90],[290,h-90],[300,h-70],[300,h]],mix(a,k.far,.35))+P([[60,h],[85,h-150],[90,h-160],[150,h-160],[156,h-150],[175,h]],a)+P([[150,h-160],[156,h-150],[175,h],[140,h]],b)+`<path d="M90 ${h-160}H150" stroke="${k.rim}" stroke-width="3"/>|FG|<path d="M0 ${h+40}Q150 ${h+10} 300 ${h+50}V470H0Z" fill="#7a3a2a"/>`+[[230,h+44,60],[40,h+74,44]].map(([x,b,t])=>`<path d="M${x} ${b}V${b-t}M${x} ${b-t*.5}h-10v-14M${x} ${b-t*.6}h10v-18" stroke="${k.sil}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join("")},
+ village:(h,k,r)=>{let s=`<path d="M-10 ${h}L-10 ${h-150}Q40 ${h-160} 70 ${h-110}Q90 ${h-60} 120 ${h}Z" fill="${mix(k.far,k.sil,.5)}"/>`+ridge(h,40,mix(k.far,k.g[2],.2),r,6);s+=`|FG|<rect y="${h}" width="300" height="200" fill="#5b7a4a"/><path d="M0 ${h+16}Q120 ${h+56} 300 ${h+26}V${h+46}Q120 ${h+76} 0 ${h+40}Z" fill="#8cc3f0"/>`;[[60,h+112],[150,h+102],[240,h+116],[105,h+152],[200,h+152]].forEach(([x,y],i)=>{s+=`<rect x="${x-22}" y="${y-14}" width="44" height="20" fill="#f3e6cf"/><rect x="${x-6}" y="${y-10}" width="12" height="10" fill="#ffe9a8"/>`+(i%2?`<path d="M${x-30} ${y-12}Q${x} ${y-40} ${x+30} ${y-12}Z" fill="#c9a06a"/>`:`<path d="M${x-32} ${y-12}Q${x-22} ${y-16} ${x-16} ${y-28}L${x+16} ${y-28}Q${x+22} ${y-16} ${x+32} ${y-12}Z" fill="#3a3040"/>`)});return s},
+ minaret:(h,k,r)=>{const c=mix(k.sil,"#a0603a",.35),c2=mix(k.sil,"#a0603a",.5);let s=`<rect x="0" y="${h-40}" width="300" height="40" fill="${c}"/>`+Array.from({length:30},(_,i)=>`<rect x="${i*10}" y="${h-46}" width="6" height="6" fill="${c}"/>`).join("");s+=`<rect x="134" y="${h-210}" width="32" height="210" fill="${c2}"/><rect x="142" y="${h-240}" width="16" height="30" fill="${c2}"/><path d="M150 ${h-240}V${h-262}" stroke="${k.rim}" stroke-width="2"/>`+[0,1,2].map(i=>`<circle cx="150" cy="${h-250-i*5}" r="${3-i*.6}" fill="${k.rim}"/>`).join("")+[h-190,h-150,h-110].map(y=>`<path d="M143 ${y+18}V${y+6}Q150 ${y-2} 157 ${y+6}V${y+18}Z" fill="${k.rim}" opacity=".55"/>`).join("")+Array.from({length:4},(_,i)=>`<rect x="${134+i*9}" y="${h-216}" width="5" height="6" fill="${c2}"/>`).join("");return s+palm(58,h-30,125,k.sil)+palm(90,h-30,92,k.sil)+palm(242,h-30,135,k.sil)},
+ ny:(h,k,r)=>skyline(h,k,r,150,.45)+`<rect x="138" y="${h-170}" width="24" height="170" fill="${k.sil}"/><rect x="142" y="${h-200}" width="16" height="30" fill="${k.sil}"/><rect x="146" y="${h-222}" width="8" height="22" fill="${k.sil}"/><path d="M150 ${h-222}V${h-262}" stroke="${k.sil}" stroke-width="3"/><rect x="146" y="${h-212}" width="8" height="5" fill="${k.rim}"/>`+wins(138,h-170,24,170,r,.6),
+ mbs:(h,k,r)=>skyline(h,k,r,110,.4,mix(k.sil,k.far,.3))+[110,150,190].map(x=>`<path d="M${x-12} ${h}L${x-10} ${h-150}L${x+10} ${h-150}L${x+12} ${h}Z" fill="${k.sil}"/>`+wins(x-10,h-150,20,150,r,.6)).join("")+`<path d="M84 ${h-152}L214 ${h-160}L210 ${h-150}L90 ${h-145}Z" fill="${k.sil}"/><path d="M84 ${h-152}L214 ${h-160}" stroke="${k.rim}" stroke-width="1.5"/>|FG|<rect y="${h+50}" width="300" height="200" fill="${k.sil}"/>`+[[30,110],[62,80],[262,120],[236,90]].map(([x,H])=>`<path d="M${x-3} ${h+50}L${x-2} ${h+50-H}L${x-18} ${h+26-H}L${x+18} ${h+26-H}L${x+2} ${h+50-H}L${x+3} ${h+50}Z" fill="${k.sil}"/><ellipse cx="${x}" cy="${h+26-H}" rx="18" ry="4" fill="#ff7bd5" opacity=".9"/>`).join(""),
+ tokyo:(h,k,r)=>{const x=205;return `<path d="M10 ${h-30}L100 ${h-130}Q112 ${h-137} 124 ${h-130}L214 ${h-30}Z" fill="${mix(k.far,k.g[2],.25)}"/><path d="M100 ${h-130}Q112 ${h-137} 124 ${h-130}L140 ${h-112}L128 ${h-116}L116 ${h-108}L102 ${h-116}L86 ${h-113}Z" fill="#fff" opacity=".9"/>`+skyline(h,k,r,100,.45)+`<path d="M${x-28} ${h}L${x-4} ${h-200}L${x} ${h-245}L${x+4} ${h-200}L${x+28} ${h}" fill="none" stroke="#ff6a3d" stroke-width="3"/>`+[[40,24],[90,15],[140,9]].map(([y,w])=>`<path d="M${x-w} ${h-y}H${x+w}M${x-w} ${h-y}L${x+w*.6} ${h-y-50}" stroke="#ff6a3d" stroke-width="2"/>`).join("")+`<rect x="${x-14}" y="${h-152}" width="28" height="10" fill="#ff6a3d"/><rect x="${x-8}" y="${h-208}" width="16" height="8" fill="#fff"/>`},
+ eiffel:(h,k,r)=>{let s="",x=-4;while(x<300){const w=20+r()*20,H=26+r()*30;s+=`<rect x="${x}" y="${h-H}" width="${w}" height="${H}" fill="${mix(k.sil,k.far,.25)}"/>`+P([[x,h-H],[x+4,h-H-8],[x+w-4,h-H-8],[x+w,h-H]],mix(k.sil,k.far,.15))+wins(x,h-H,w,H,r,.4);x+=w+2}s+=`<path fill-rule="evenodd" d="M92 ${h}Q126 ${h-70} 140 ${h-150}L146 ${h-230}L150 ${h-262}L154 ${h-230}L160 ${h-150}Q174 ${h-70} 208 ${h}ZM112 ${h}Q150 ${h-80} 188 ${h}Z" fill="${k.sil}"/><rect x="118" y="${h-92}" width="64" height="6" fill="${k.sil}"/><rect x="136" y="${h-160}" width="28" height="5" fill="${k.sil}"/>`;return s+Array.from({length:30},()=>{const t=r(),w=(1-t)*50;return `<circle cx="${150+(r()*2-1)*w*.8}" cy="${h-t*250}" r="1.4" fill="#fff6c2"/>`}).join("")},
+ hk:(h,k,r)=>`<path d="M-10 ${h}Q60 ${h-180} 150 ${h-150}Q230 ${h-130} 310 ${h-60}V${h}Z" fill="${mix(k.far,k.sil,.3)}"/>`+skyline(h,k,r,200,.55),
+ fjord:(h,k,r)=>P([[60,h],[110,h-70],[150,h-90],[190,h-70],[240,h]],mix(k.far,k.g[2],.3))+P([[0,h],[0,h-260],[50,h-230],[90,h-140],[120,h-40],[140,h]],mix(k.far,k.sil,.55))+P([[300,h],[300,h-280],[250,h-240],[210,h-150],[180,h-50],[165,h]],mix(k.far,k.sil,.7))+`<path d="M62 ${h-215}Q70 ${h-150} 78 ${h-90}" stroke="#fff" stroke-width="3" opacity=".85" fill="none"/>`+P([[0,h-260],[50,h-230],[28,h-238]],"#fff")+`|FG|<path d="M110 ${h+40}L190 ${h+40}L182 ${h+54}L118 ${h+54}Z" fill="#f4f0ea"/><rect x="128" y="${h+28}" width="42" height="12" fill="#fff"/><rect x="138" y="${h+20}" width="20" height="8" fill="#ff5c62"/>`+[132,140,148,156,164].map(x=>`<rect x="${x}" y="${h+31}" width="4" height="4" fill="#ffd36b"/>`).join(""),
+ church:(h,k,r)=>{let s="";for(let i=0;i<5;i++){const hh=30+i*24;s+=`<rect x="${100+i*8}" y="${h-hh}" width="8" height="${hh}" fill="${k.sil}"/><rect x="${192-i*8}" y="${h-hh}" width="8" height="${hh}" fill="${k.sil}"/>`}s+=P([[140,h],[140,h-170],[150,h-215],[160,h-170],[160,h]],k.sil)+`<circle cx="150" cy="${h-150}" r="4" fill="#ffe9a8"/>`;const cs=["#ff6b6b","#ffd166","#4ecdc4","#ff9ff3"];[[18,40],[58,34],[222,38],[262,30]].forEach(([x,H],i)=>{s+=`<rect x="${x}" y="${h-H}" width="30" height="${H}" fill="${mix(cs[i],k.sil,.45)}"/>`+P([[x-3,h-H],[x+15,h-H-14],[x+33,h-H]],mix(k.sil,"#000000",.2))+`<rect x="${x+11}" y="${h-H+8}" width="8" height="8" fill="#ffe9a8"/>`});return s+`|FG|<rect y="${h}" width="300" height="200" fill="#b9c9e2"/><path d="M0 ${h+30}Q150 ${h+10} 300 ${h+40}V470H0Z" fill="#e6eef8"/>`},
+ islands:(h,k,r)=>[[-20,120,40,.15],[90,200,30,.3],[200,320,46,.2],[30,140,24,.55],[170,260,20,.6]].map(([a,b,H,t])=>`<path d="M${a} ${h}Q${(a+b)/2} ${h-H*2} ${b} ${h}Z" fill="${mix(k.far,k.sil,t)}"/>`).join("")+`<path d="M40 ${h-60}L260 ${h-130}" stroke="${k.sil}" stroke-width="1"/><rect x="152" y="${h-94}" width="12" height="10" rx="2" fill="${k.rim}"/>|FG|`+[[70,h+60,1],[200,h+90,1.3],[130,h+130,1.6]].map(([x,y,z])=>`<g transform="translate(${x} ${y}) scale(${z})"><path d="M-22 0L22 0L16 9L-16 9Z" fill="${k.sil}"/><rect x="-8" y="-9" width="14" height="9" fill="${k.sil}"/><rect x="-5" y="-6" width="3" height="3" fill="#ffe9a8"/><rect x="0" y="-6" width="3" height="3" fill="#ffe9a8"/><path d="M10 0V-26" stroke="${k.sil}" stroke-width="1.2"/><circle cx="10" cy="-26" r="2" fill="#ffd36b"/></g>`).join(""),
+ venice:(h,k,r)=>{let s=`<rect x="140" y="${h-150}" width="20" height="150" fill="${mix(k.far,k.sil,.3)}"/>`+P([[138,h-150],[150,h-180],[162,h-150]],mix(k.far,k.sil,.3));const cs=["#d98b6a","#e8b27a","#c96f6f","#f0c48a","#b9756a"];const side=(x0,dir)=>{let t="",off=0;for(let i=0;i<4;i++){const w=44-i*8,x=dir>0?x0+off:x0-off-w,H=200-i*36;off+=w;t+=`<rect x="${x}" y="${h-H}" width="${w}" height="${H}" fill="${mix(cs[(i+(dir>0?0:2))%5],k.sil,.3+i*.1)}"/>`;for(let yy=h-H+14;yy<h-10;yy+=26)for(let xx=x+5;xx<x+w-8;xx+=12)t+=`<path d="M${xx} ${yy+12}V${yy+4}Q${xx+3.5} ${yy} ${xx+7} ${yy+4}V${yy+12}Z" fill="${r()<.55?"#ffe3a0":mix(k.sil,"#000000",.2)}"/>`}return t};return s+side(0,1)+side(300,-1)+`|FG|<path d="M70 ${h+72}Q150 ${h+88} 240 ${h+60}Q236 ${h+74} 226 ${h+78}L90 ${h+82}Q76 ${h+80} 70 ${h+72}Z" fill="#14101c"/><circle cx="212" cy="${h+30}" r="4" fill="#14101c"/><path d="M212 ${h+34}V${h+66}" stroke="#14101c" stroke-width="5"/><path d="M196 ${h+40}L232 ${h+100}" stroke="#14101c" stroke-width="2"/>`}
+};
+function scene(c,uid){
+ const [sk,lm,wt,hl]=c.a,k=SKY[sk],r=sd(c.n),h=wt?285:300;
+ const parts=LM[lm](h,k,r).split("|FG|"),L=parts[0],F=parts[1]||"";
+ const sc=k.sun?k.sun[3]:"#fff6d8",cel=k.sun||k.moon;
+ let s=`<svg viewBox="0 0 300 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${uid}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${k.g[0]}"/><stop offset=".62" stop-color="${k.g[1]}"/><stop offset="1" stop-color="${k.g[2]}"/></linearGradient><linearGradient id="${uid}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${k.g[2]}"/><stop offset=".45" stop-color="${k.g[1]}"/><stop offset="1" stop-color="${mix(k.g[0],"#000000",.25)}"/></linearGradient><radialGradient id="${uid}g"><stop offset="0" stop-color="${sc}" stop-opacity=".95"/><stop offset=".35" stop-color="${sc}" stop-opacity=".4"/><stop offset="1" stop-color="${sc}" stop-opacity="0"/></radialGradient><clipPath id="${uid}c"><rect y="${h}" width="300" height="${460-h}"/></clipPath>`;
+ if(k.aurora)s+=["#7dffc4","#5ee0ff","#c39bff"].map((a,i)=>`<linearGradient id="${uid}a${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}" stop-opacity="0"/><stop offset=".4" stop-color="${a}" stop-opacity=".9"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></linearGradient>`).join("");
+ s+=`</defs><rect width="300" height="${h+2}" fill="url(#${uid}s)"/>`;
+ if(k.stars)for(let i=0;i<46;i++)s+=`<circle cx="${r()*300}" cy="${r()*h*.7}" r="${r()*1.3+.3}" fill="#fff" opacity="${.4+r()*.6}"/>`;
+ if(k.aurora)s+=[50,95,140].map((y,i)=>`<path d="M-20 ${y+40}C60 ${y-30} 120 ${y+60} 200 ${y}S290 ${y-20} 320 ${y+20}L320 ${y+90}C260 ${y+60} 200 ${y+120} 120 ${y+70}S20 ${y+110} -20 ${y+100}Z" fill="url(#${uid}a${i})" opacity=".6"/>`).join("");
+ if(cel){const [x,y,R]=cel;
+  if(k.rays)s+=Array.from({length:7},(_,i)=>{const a=i*Math.PI*2/7+.3;return P([[x,y],[x+Math.cos(a-.07)*700,y+Math.sin(a-.07)*700],[x+Math.cos(a+.07)*700,y+Math.sin(a+.07)*700]],sc,'opacity=".13"')}).join("");
+  s+=`<circle cx="${x}" cy="${y}" r="${R*4}" fill="url(#${uid}g)"/>`+(k.sun?`<circle cx="${x}" cy="${y}" r="${R}" fill="${sc}"/>`:`<path d="M${x+R*.29} ${y-R*.96}A${R} ${R} 0 1 0 ${x+R*.29} ${y+R*.96}A${R*1.03} ${R*1.03} 0 0 1 ${x+R*.29} ${y-R*.96}Z" fill="#fff4d6"/>`)}
+ if(hl)s+=ridge(h,80,mix(k.far,k.g[2],.45),r,7)+ridge(h,45,mix(k.far,k.g[2],.15),r,9);
+ s+=`<g id="${uid}l">${L}</g>`;
+ if(wt){s+=`<rect y="${h}" width="300" height="${460-h}" fill="url(#${uid}w)"/><g clip-path="url(#${uid}c)"><use href="#${uid}l" transform="matrix(1 0 0 -1 0 ${2*h})" opacity=".3"/></g>`;
+  if(cel){const cx=cel[0],R=cel[2];for(let i=0;i<14;i++){const w=R*(1.6-i*.07)*(.6+r()*.6);s+=`<rect x="${cx-w/2}" y="${h+5+i*9}" width="${w}" height="2.5" rx="1.2" fill="${sc}" opacity="${(.8-i*.05).toFixed(2)}"/>`}}
+  for(let i=0;i<22;i++){const w=6+r()*18;s+=`<rect x="${r()*300}" y="${h+6+r()*170}" width="${w}" height="1.5" fill="#fff" opacity=".35"/>`}}
+ else s+=`<rect y="${h}" width="300" height="${460-h}" fill="${k.sil}"/>`;
+ s+=F;
+ for(let i=0;i<6;i++){const w=6+r()*12;s+=`<use href="#spk" x="${20+r()*250}" y="${20+r()*(h*.6)}" width="${w}" height="${w}" fill="#fff6c8" opacity=".9"/>`}
+ s+=`<rect y="290" width="300" height="170" fill="url(#scrim)"/><rect x="7" y="7" width="286" height="446" rx="14" fill="none" stroke="url(#gold)" stroke-width="4"/><rect x="15" y="15" width="270" height="430" rx="9" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".85"/>`+[[6,6],[276,6],[6,436],[276,436]].map(([x,y])=>`<use href="#spk" x="${x}" y="${y}" width="18" height="18" fill="url(#gold)"/>`).join("");
+ return s+"</svg>";
+}
+const backStars=(()=>{const r=sd("back");let s="";for(let i=0;i<44;i++)s+=`<circle cx="${22+r()*256}" cy="${22+r()*416}" r="${r()*1.4+.4}" fill="#fffbe6" opacity="${(.5+r()*.5).toFixed(2)}"/>`;for(let i=0;i<9;i++){const w=7+r()*11;s+=`<use href="#spk" x="${22+r()*250}" y="${22+r()*410}" width="${w}" height="${w}" fill="#fff3c0"/>`}return s})();
+const sunEm=`<g transform="translate(150 225)">`+Array.from({length:16},(_,i)=>{const a=i*Math.PI/8,L=i%2?60:80;return `<path d="M${Math.cos(a-.13)*40} ${Math.sin(a-.13)*40}L${Math.cos(a)*L} ${Math.sin(a)*L}L${Math.cos(a+.13)*40} ${Math.sin(a+.13)*40}Z" fill="url(#gold)"/>`}).join("")+`<circle r="42" fill="url(#gold)" stroke="#c08a2c" stroke-width="1.5"/><path d="M-18 -4q6 -7 12 0M6 -4q6 -7 12 0M-12 14q12 10 24 0" stroke="#a8741f" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="-25" cy="9" r="5" fill="#ffb3c1" opacity=".75"/><circle cx="25" cy="9" r="5" fill="#ffb3c1" opacity=".75"/></g>`;
+const moonEm=`<g transform="translate(138 225)"><path d="M20 -67A70 70 0 1 0 20 67A72 72 0 0 1 20 -67Z" fill="url(#gold)" stroke="#c08a2c" stroke-width="1.5"/><use href="#spk" x="22" y="-36" width="40" height="40" fill="url(#gold)"/><use href="#spk" x="46" y="20" width="18" height="18" fill="#fff3c0"/></g>`;
+function backSvg(i){return `<svg viewBox="0 0 300 460" aria-hidden="true"><rect width="300" height="460" fill="url(#backG)"/>${backStars}<rect x="10" y="10" width="280" height="440" rx="14" fill="none" stroke="url(#gold)" stroke-width="5"/><path d="M30 70Q30 30 70 30H230Q270 30 270 70V390Q270 430 230 430H70Q30 430 30 390Z" fill="none" stroke="url(#gold)" stroke-width="2"/>`+[[30,30],[270,30],[30,430],[270,430]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="url(#gold)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3" fill="url(#gold)"/>`).join("")+`<path d="M78 120Q150 58 222 120M78 335Q150 397 222 335" fill="none" stroke="url(#gold)" stroke-width="2"/><circle cx="150" cy="88" r="4" fill="url(#gold)"/>${i===1?sunEm:moonEm}<text x="150" y="404" text-anchor="middle" font-family="Jua" font-size="26" fill="url(#gold)">2027</text></svg>`}
+
+/* ---------- saju ---------- */
+const $=id=>document.getElementById(id);
+let S=null,cards=[],chosen=-1,busy=false;
+function jdn(y,m,d){const a=Math.floor((14-m)/12),Y=y+4800-a,M=m+12*a-3;return d+Math.floor((153*M+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045}
+function saju(y,m,d,time){
+  const sy=(m>2||(m===2&&d>=4))?y:y-1;
+  const ys=((sy-4)%10+10)%10,yb=((sy-4)%12+12)%12;
+  const bound=[6,4,6,5,6,6,7,8,8,8,7,7];
+  const mb=d>=bound[m-1]?m%12:(m-1+12)%12;
+  const mi=(mb-2+12)%12,ms=(((ys%5)*2+2)+mi)%10;
+  let J=jdn(y,m,d),hour=null;
+  if(time){
+    /* clock time -> local solar time: KST(+9) is 30 min ahead of Seoul's meridian; 1954.3.21~1961.8.9 Korea used +8:30; summer time in 1987·1988 added 1h */
+    const ymd=y*10000+m*100+d;let off=30;
+    if(ymd>=19540321&&ymd<19610810)off=0;
+    if((ymd>=19870510&&ymd<19871011)||(ymd>=19880508&&ymd<19881009))off+=60;
+    let t=time[0]*60+time[1]-off;
+    if(t<0){t+=1440;J-=1}
+    if(t>=23*60)J+=1;
+    hour=Math.floor((t/60+1)/2)%12}
+  const di=((J+49)%60+60)%60,ds=di%10,db=di%12;
+  const p={y:[ys,yb],m:[ms,mb],d:[ds,db]};
+  /* exact solar-term boundaries from lunar-javascript when it loaded (its term times are UTC+8 = KST-1h) */
+  try{if(window.Solar){const hh=time?time[0]:12,mm=time?time[1]:0,s0=Solar.fromYmdHms(y,m,d,hh,mm,0);
+    const ec=Solar.fromJulianDay(s0.getJulianDay()-1/24).getLunar().getEightChar(),gz=x=>[ST.indexOf(x[0]),BR.indexOf(x[1])];
+    const ey=gz(ec.getYear()),em=gz(ec.getMonth());if(ey[0]>=0&&ey[1]>=0&&em[0]>=0&&em[1]>=0){p.y=ey;p.m=em}}}catch(e){}
+  if(hour!==null)p.h=[((ds%5)*2+hour)%10,hour];
+  return p;
+}
+function analyse(p){
+  const cnt={wood:0,fire:0,earth:0,metal:0,water:0};
+  for(const k of ["y","m","d","h"]){if(!p[k])continue;cnt[SE[p[k][0]]]+=1;cnt[BE[p[k][1]]]+=k==="m"?1.5:1}
+  const me=SE[p.d[0]],tot=Object.values(cnt).reduce((a,b)=>a+b,0);
+  const strong=cnt[me]+cnt[mom(me)]>=tot/2;
+  const cand=strong?[gen(me),ctl(me)]:[mom(me),me];
+  cand.sort((a,b)=>cnt[a]-cnt[b]);
+  return {cnt,me,strong,main:cand[0],sub:cand[1],lack:ORDER.filter(e=>cnt[e]===0)};
+}
+function weight(e){if(e===S.a.main)return 6;if(e===S.a.sub)return 3;if(S.a.lack.includes(e))return 2;return 1}
+function drawThree(){const pool=D.slice(),out=[];while(out.length<3){const tw=pool.reduce((s,x)=>s+weight(x.e),0);let r=Math.random()*tw,i=0;for(;i<pool.length;i++){r-=weight(pool[i].e);if(r<=0)break}out.push(pool.splice(Math.min(i,pool.length-1),1)[0])}return out}
+const nm=()=>($("nm").value.trim()||"여행자");
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const cap=c=>`<div class="cap"><span class="el ${c.e}">${EL[c.e]}</span><span class="nm">${esc(c.n)}</span><span class="ct">${esc(c.c)} · ${esc(c.k)}</span></div>`;
+const inner=(c,i,uid)=>`<div class="inner"><div class="face back">${backSvg(i)}</div><div class="face front">${scene(c,uid)}${cap(c)}</div></div>`;
+
+/* ---------- spread & reveal ---------- */
+const FAN=["rotate(-8deg) translateY(18px)","translateY(-4px)","rotate(8deg) translateY(18px)"];
+const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function renderSpread(anim){
+  $("spread").innerHTML=cards.map((c,i)=>`<button class="card${chosen===i?" up":""}${chosen>=0&&chosen!==i?" dim":""}" data-i="${i}" aria-label="${chosen===i?esc(c.n)+" 카드":(i+1)+"번째 카드 뽑기"}">${inner(c,i,"c"+i)}</button>`).join("");
+  if(anim&&!RM())[...$("spread").children].forEach((el,i)=>{const w=el.offsetWidth+16;el.animate([{transform:`translateX(${(1-i)*w}px) rotate(${(i-1)*14}deg) scale(.9)`,opacity:.2},{transform:`translateX(${(1-i)*w}px) rotate(${(1-i)*10}deg) scale(.95)`,opacity:1,offset:.45},{transform:FAN[i]}],{duration:820,delay:i*90,easing:"cubic-bezier(.3,1.3,.5,1)"})});
+}
+async function choose(i){
+  if(busy||chosen>=0||!cards.length)return;busy=true;chosen=i;$("again").disabled=true;
+  const els=[...$("spread").children],el=els[i];
+  if(!RM()){
+    const r0=el.getBoundingClientRect(),c0=r0.left+r0.width/2;
+    el.animate([{transform:FAN[i]},{transform:"translateY(-26px) scale(1.08)"}],{duration:380,easing:"cubic-bezier(.3,1.4,.5,1)",fill:"forwards"});
+    await Promise.all(els.filter((_,j)=>j!==i).map(e=>{const j=els.indexOf(e),r=e.getBoundingClientRect(),dx=c0-(r.left+r.width/2);return e.animate([{transform:FAN[j],opacity:1},{transform:`translateX(${dx*.4}px) translateY(-10px) rotate(${j<i?-14:14}deg)`,opacity:1,offset:.35},{transform:`translateX(${dx}px) translateY(-26px) scale(1.05)`,opacity:0}],{duration:620,delay:160,easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"}).finished}));
+  }
+  reveal(el);
+}
+function reveal(src){
+  const c=cards[chosen],ov=$("ov"),big=$("big");
+  big.className="big";big.innerHTML=inner(c,chosen,"bg");
+  $("rvName").textContent=c.n;$("rvSub").textContent=`${c.c} · ${c.k} · ${c.d}`;$("rvDeal").href=dealUrl(c);note("");
+  ov.hidden=false;ov.classList.remove("done");document.body.style.overflow="hidden";
+  const done=()=>{ov.classList.add("done");$("rvSave").focus();$("bubble").textContent=`${c.n}! 좋은 기운이 보여요`};
+  if(RM()){big.classList.add("up");done();return}
+  const r0=src.getBoundingClientRect(),r1=big.getBoundingClientRect();
+  const dx=(r0.left+r0.width/2)-(r1.left+r1.width/2),dy=(r0.top+r0.height/2)-(r1.top+r1.height/2),s=r0.width/r1.width;
+  src.style.visibility="hidden";
+  ov.animate([{opacity:0},{opacity:1}],{duration:450,fill:"forwards"});
+  big.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`},{transform:"translate(0,-36px) scale(1.1)",offset:.62},{transform:"translate(0,0) scale(1)"}],{duration:1500,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
+  big.querySelector(".inner").animate([{transform:"rotateY(0deg)"},{transform:"rotateY(540deg)"}],{duration:1500,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).finished.then(()=>{done();burst()});
+}
+function burst(){
+  const b=$("big").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+  for(let i=0;i<28;i++){const p=document.createElement("i");p.className="spk";p.style.left=cx+"px";p.style.top=cy+"px";const a=Math.random()*Math.PI*2,d=b.width*(.6+Math.random()*.9),z=.5+Math.random()*1.2;document.body.appendChild(p);
+    p.animate([{transform:"translate(0,0) scale(0) rotate(0deg)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(${z}) rotate(180deg)`,opacity:1,offset:.7},{transform:`translate(${Math.cos(a)*d*1.15}px,${Math.sin(a)*d*1.15+20}px) scale(0) rotate(240deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:"cubic-bezier(.2,.8,.3,1)"}).finished.then(()=>p.remove())}
+}
+function closeReveal(again){
+  const ov=$("ov");if(ov.hidden)return;
+  ov.hidden=true;ov.classList.remove("done");document.body.style.overflow="";busy=false;$("again").disabled=false;
+  if(again){shuffle();return}
+  renderSpread(false);renderPick();$("pick").scrollIntoView({behavior:RM()?"auto":"smooth",block:"center"});
+}
+
+/* ---------- result panels ---------- */
+function renderSaju(){
+  const p=S.p,a=S.a,cols=[["시주","h"],["일주","d"],["월주","m"],["연주","y"]];
+  $("pillars").innerHTML=cols.map(([t,k])=>{const v=p[k];
+    if(!v)return `<div><div class="hd">${t}</div><div class="tile none"><b>?</b><small>모름</small></div><div class="tile none"><b>?</b><small>모름</small></div></div>`;
+    return `<div><div class="hd">${t}</div><div class="tile ${SE[v[0]]}${k==="d"?" day":""}"><b>${ST[v[0]]}</b><small>${STK[v[0]]}</small></div><div class="tile ${BE[v[1]]}"><b>${BR[v[1]]}</b><small>${BRK[v[1]]}</small></div></div>`}).join("");
+  const mx=Math.max(...Object.values(a.cnt),1);
+  $("bars").innerHTML=ORDER.map(e=>`<div class="bar"><span>${EL[e]}</span><span class="tr"><i class="${e}" style="width:${a.cnt[e]/mx*100}%"></i></span><span>${a.cnt[e]}</span></div>`).join("");
+  const f=FLOW[a.me],good=["fire","earth"].includes(a.main)||["fire","earth"].includes(a.sub);
+  $("flow").innerHTML=`<h3>${esc(nm())}님의 2027년: ${f[0]}</h3>
+   <p>일간은 <b>${STK[p.d[0]]}${EL[a.me].slice(1)}</b>, ${DM[a.me]} 같은 사람이에요. 사주가 ${a.strong?"힘이 넉넉한 편(신강)이라 기운을 밖으로 풀어 주는":"조금 여린 편(신약)이라 힘을 보태 주는"} <b>${EL[a.main]}</b> 기운이 반가워요.</p>
+   <p>${f[1]}</p>
+   <div class="chips"><span class="chip">필요한 오행 ${EL[a.main]} · ${EL[a.sub]}</span>${a.lack.length?`<span class="chip">비어 있는 오행 ${a.lack.map(e=>EL[e]).join(", ")}</span>`:""}<span class="chip">추천 여행 시기 ${SEASON[a.main]}</span></div>
+   <p>${good?"2027년 정미년의 불과 흙 기운이 내게 필요한 쪽과 겹쳐서, 떠나는 것 자체가 운을 밀어 주는 해예요.":"정미년은 불과 흙이 강한 해라, 내게 필요한 "+EL[a.main]+" 기운을 여행지에서 채워 오면 균형이 맞아요."}</p>`;
+}
+function renderPick(){
+  const el=$("pick");
+  if(chosen<0){el.innerHTML='<div class="empty">카드를 고르면 여행지 풀이가 여기에 나타나요.</div>';$("bubble").textContent="카드를 한 장 골라 보세요!";return}
+  const c=cards[chosen],a=S.a;
+  const why=c.e===a.main?"내 사주에 가장 필요한 기운을 채워 주는 곳":c.e===a.sub?"부족한 힘을 한 번 더 보태 주는 곳":a.lack.includes(c.e)?"사주에 비어 있는 오행을 채워 주는 곳":"새로운 기운을 맛보는 의외의 행운 카드";
+  el.innerHTML=`<div class="pk"><div class="thumb">${scene(c,"th")}</div><div><h3>${esc(c.n)} · ${esc(c.k)}</h3><p>${esc(c.d)}</p><p><b>${EL[c.e]}</b>의 여행지, ${why}이에요.</p>
+   <dl><dt>추천 시기</dt><dd>2027년 ${SEASON[a.main]} (${EL[a.main]} 기운의 달)</dd><dt>행운의 활동</dt><dd>${esc(c.t)}</dd><dt>행운 아이템</dt><dd>${esc(c.x)}</dd></dl></div></div>
+   <div class="pk-act"><a class="btn deal" href="${esc(dealUrl(c))}" target="_blank" rel="noopener">여행 특가 보러가기</a><button class="btn" type="button" data-act="save">카드 이미지 저장</button><button class="btn ghost" type="button" data-act="share">친구에게 공유</button></div><p class="msg" aria-live="polite"></p>`;
+}
+function shuffle(){if(busy)return;chosen=-1;cards=drawThree();renderSpread(true);renderPick();$("toast").textContent=""}
+
+/* ---------- input ---------- */
+function toSolar(){
+  const Y=+$("by").value,M=+$("bm").value,Dd=+$("bdd").value,lunar=$("calL").checked;
+  if(!Y||!M||!Dd||Y<1920||Y>2026||M<1||M>12||Dd<1||Dd>31)return {err:"생년월일을 1920~2026년 사이로 정확히 입력해 주세요."};
+  if(!lunar){const t=new Date(Y,M-1,Dd);if(t.getMonth()!==M-1)return {err:`양력 ${M}월에는 ${Dd}일이 없어요.`};return {y:Y,m:M,d:Dd,msg:""}}
+  if(!window.Lunar)return {err:"음력 변환 도구를 불러오지 못했어요. 인터넷 연결을 확인하거나 양력으로 입력해 주세요."};
+  const leap=$("leap").checked;
+  try{
+    const ly=LunarYear.fromYear(Y),lm=ly.getLeapMonth();
+    if(leap&&lm!==M)return {err:`음력 ${Y}년에는 윤${M}월이 없어요.${lm?` (그해 윤달은 ${lm}월)`:""}`};
+    const days=ly.getMonth(leap?-M:M).getDayCount();
+    if(Dd>days)return {err:`음력 ${Y}년 ${leap?"윤":""}${M}월은 ${days}일까지 있어요.`};
+    const s=Lunar.fromYmd(Y,leap?-M:M,Dd).getSolar();
+    return {y:s.getYear(),m:s.getMonth(),d:s.getDay(),msg:`음력 ${Y}년 ${leap?"윤":""}${M}월 ${Dd}일 → 양력 ${s.getYear()}년 ${s.getMonth()}월 ${s.getDay()}일로 계산했어요.`};
+  }catch(e){return {err:"음력 날짜를 바꾸지 못했어요. 날짜를 다시 확인해 주세요."}}
+}
+function syncCal(){$("leapRow").hidden=!$("calL").checked;if(!$("calL").checked)$("leap").checked=false}
+function run(save){
+  if(busy)return;
+  const r=toSolar(),cv=$("conv");
+  cv.textContent=r.err||r.msg;cv.classList.toggle("err",!!r.err);
+  if(r.err)return;
+  const unk=$("nt").checked||!$("bt").value;
+  const t=unk?null:$("bt").value.split(":").map(Number);
+  S={p:saju(r.y,r.m,r.d,t)};S.a=analyse(S.p);
+  renderSaju();shuffle();
+  if(save)try{localStorage.setItem("saju27",JSON.stringify({nm:$("nm").value,bd:[$("by").value,$("bm").value,$("bdd").value].join("-"),bt:$("bt").value,nt:$("nt").checked,cal:$("calL").checked?"l":"s",leap:$("leap").checked}))}catch(e){}
+}
+$("spread").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)choose(+b.dataset.i)});
+$("again").addEventListener("click",shuffle);
+$("rvGo").addEventListener("click",()=>closeReveal(false));
+$("rvAgain").addEventListener("click",()=>closeReveal(true));
+$("ov").addEventListener("click",e=>{if(e.target===$("ov")&&$("ov").classList.contains("done"))closeReveal(false)});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("sheet").hidden){closeSheet();return}if($("ov").classList.contains("done"))closeReveal(false)});
+$("f").addEventListener("submit",e=>{e.preventDefault();if(busy)return;run(true);if(!$("conv").classList.contains("err")&&matchMedia("(max-width:900px)").matches)$("table").scrollIntoView({behavior:RM()?"auto":"smooth",block:"start"})});
+$("nt").addEventListener("change",()=>{$("bt").disabled=$("nt").checked});
+$("calS").addEventListener("change",syncCal);$("calL").addEventListener("change",syncCal);
+$("copy").addEventListener("click",async()=>{
+  if(!S)return;const p=S.p,a=S.a;
+  const pil=["y","m","d","h"].map(k=>p[k]?ST[p[k][0]]+BR[p[k][1]]:"??").join(" ");
+  let txt=`[2027 사주 여행 카드] ${nm()}\n사주: ${pil}\n2027년: ${FLOW[a.me][0]}\n필요한 오행: ${EL[a.main]}, ${EL[a.sub]}`;
+  if(chosen>=0){const c=cards[chosen];txt+=`\n뽑은 여행지: ${c.n} (${c.c}) - ${c.k}\n추천 시기: 2027년 ${SEASON[a.main]}\n행운 아이템: ${c.x}`}
+  try{await navigator.clipboard.writeText(txt);$("toast").textContent="결과를 복사했어요."}catch(e){$("toast").textContent="복사가 막혀 있어요. 화면을 캡처해 주세요."}
+});
+/* ---------- save / share / deal ---------- */
+const IN_CLAUDE=!!window.claude||/claude|anthropic/i.test(location.hostname);
+const SHARE_URL=(!IN_CLAUDE&&/^https?:$/.test(location.protocol))?location.origin+location.pathname:"https://claude.ai/artifact/Q8mXTAC3oCWTH9HHrgKAyY";
+const DEAL_URL="https://3ha.in/r/1045968";
+const dealUrl=c=>DEAL_URL;
+const ELC={wood:"#3fae6f",fire:"#ff5c62",earth:"#e09a2f",metal:"#8f9bb0",water:"#3f86e6"};
+function note(m){document.querySelectorAll(".msg").forEach(e=>e.textContent=m)}
+let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use("downloads")}catch(e){}})();
+async function cardPng(c){
+  const W=1200,H=1840,svg=scene(c,"ex").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="920" ').replace("<defs>","<defs>"+$("gdefs").innerHTML);
+  const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+  const img=new Image();
+  try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  try{await Promise.all([document.fonts.load("80px Jua"),document.fonts.load("34px 'Gowun Dodum'")])}catch(e){}
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  x.save();x.beginPath();if(x.roundRect)x.roundRect(0,0,W,H,48);else x.rect(0,0,W,H);x.clip();x.drawImage(img,0,0,W,H);x.restore();
+  x.textAlign="center";x.textBaseline="middle";x.shadowColor="rgba(20,5,40,.6)";x.shadowBlur=14;
+  x.fillStyle="#ffe9a8";x.font="40px Jua, sans-serif";x.fillText(`${nm()}님의 2027 행운 여행지`,W/2,1430);
+  x.shadowBlur=0;x.font="38px Jua, sans-serif";const lab=EL[c.e],lw=x.measureText(lab).width+56;
+  x.fillStyle=ELC[c.e];x.beginPath();if(x.roundRect)x.roundRect(W/2-lw/2,1478,lw,58,29);else x.rect(W/2-lw/2,1478,lw,58);x.fill();
+  x.fillStyle="#fff";x.fillText(lab,W/2,1508);
+  x.shadowBlur=16;x.font="92px Jua, sans-serif";x.fillText(c.n,W/2,1610,W-160);
+  x.font="40px 'Gowun Dodum', sans-serif";x.fillText(`${c.c} · ${c.k}`,W/2,1700,W-160);
+  return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("blob")),"image/png"));
+}
+function sheet(node){const b=$("sheetBody");b.replaceChildren(node);$("sheet").hidden=false;$("sheetClose").focus()}
+async function saveCard(){
+  if(chosen<0)return;const c=cards[chosen];note("카드 이미지를 만드는 중이에요...");
+  let blob;try{blob=await cardPng(c)}catch(e){note("이미지를 만들지 못했어요. 화면을 캡처해 주세요.");return}
+  if(DL){try{await DL.save({filename:`2027-행운여행카드-${c.n.replace(/\s+/g,"-")}.png`,data:blob});note("카드 이미지를 저장했어요.");return}
+    catch(e){const k=e&&e.code;if(k==="declined"){note("저장을 취소했어요.");return}if(k==="rate_limited"){note("잠시 후 다시 눌러 주세요.");return}}}
+  if(!IN_CLAUDE){try{const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=`2027-행운여행카드-${c.n.replace(/\s+/g,"-")}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);note("카드 이미지를 저장했어요.");return}catch(e){}}
+  const d=document.createElement("div"),im=document.createElement("img"),p=document.createElement("p");
+  im.src=URL.createObjectURL(blob);im.alt=c.n+" 행운 여행 카드";p.textContent="이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.";d.append(im,p);sheet(d);note("");
+}
+async function share(){
+  const c=chosen>=0?cards[chosen]:null;
+  const txt=(c?`나는 2027년 행운 여행지로 '${c.n}' 카드가 나왔어! `:"")+`생년월일로 사주를 풀어 2027년 행운 여행지를 타로 카드로 뽑아 주는 곳이야. 너도 뽑아 봐!\n${SHARE_URL}`;
+  if(!IN_CLAUDE&&navigator.share){try{await navigator.share({title:"2027 사주 여행 카드",text:txt.replace("\n"+SHARE_URL,""),url:SHARE_URL});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(txt);note("공유 문구와 링크를 복사했어요. 친구에게 붙여넣어 보내 주세요.")}
+  catch(e){const d=document.createElement("div"),p=document.createElement("p"),t=document.createElement("textarea");p.textContent="아래 문구를 복사해서 친구에게 보내 주세요.";t.value=txt;t.readOnly=true;d.append(p,t);sheet(d);t.select()}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;if(b.dataset.act==="save")saveCard();else if(b.dataset.act==="share")share()});
+function closeSheet(){const im=$("sheetBody").querySelector("img");if(im&&im.src.startsWith("blob:"))URL.revokeObjectURL(im.src);$("sheetBody").replaceChildren();$("sheet").hidden=true}
+$("sheetClose").addEventListener("click",closeSheet);
+$("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
+/* decorations */
+const deco=(id,n,seed,col)=>{const r=sd(seed);let s="";for(let i=0;i<n;i++){const w=6+r()*14;s+=`<svg x="${(r()*100).toFixed(1)}%" y="${(r()*100).toFixed(1)}%" width="${w}" height="${w}" overflow="visible"><use href="#spk" width="${w}" height="${w}" fill="${col}" opacity="${(.5+r()*.5).toFixed(2)}"/></svg>`}for(let i=0;i<n*1.5;i++)s+=`<circle cx="${(r()*100).toFixed(1)}%" cy="${(r()*100).toFixed(1)}%" r="${(r()*1.5+.5).toFixed(1)}" fill="${col}" opacity=".7"/>`;$(id).innerHTML=s};
+deco("hdeco",16,"head","#fff6d0");deco("tdeco",22,"table","#fff3b8");
+let saved=null;try{saved=JSON.parse(localStorage.getItem("saju27")||"null")}catch(e){}
+const init=saved||{nm:"",bd:"1995-03-15",bt:"10:30",nt:false};
+const bp=String(init.bd||"1995-03-15").split("-");
+$("nm").value=init.nm||"";$("by").value=+bp[0]||1995;$("bm").value=+bp[1]||3;$("bdd").value=+bp[2]||15;$("bt").value=init.bt||"";$("nt").checked=!!init.nt;$("bt").disabled=!!init.nt;
+$(init.cal==="l"?"calL":"calS").checked=true;$("leap").checked=!!init.leap;syncCal();
+run(false);
+}
+</script>
+</body>
+</html>
