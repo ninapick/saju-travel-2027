@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="생년월일로 뽑는 2027 행운 여행지. 사주를 풀어 2027년 정미년 기운과 잘 맞는 여행지를 타로 카드로 뽑아 드려요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="2027 사주 여행 카드">
+<meta property="og:title" content="사주로 뽑는 2027 행운 여행 카드">
+<meta property="og:description" content="생년월일로 뽑는 2027 행운 여행지">
+<meta property="og:url" content="https://ninapick.github.io/saju-travel-2027/">
+<meta property="og:image" content="https://ninapick.github.io/saju-travel-2027/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="분홍 망토를 쓴 양 점술사와 금박 타로 카드 세 장">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="사주로 뽑는 2027 행운 여행 카드">
+<meta name="twitter:description" content="생년월일로 뽑는 2027 행운 여행지">
+<meta name="twitter:image" content="https://ninapick.github.io/saju-travel-2027/og.png">
+<link rel="canonical" href="https://ninapick.github.io/saju-travel-2027/">
 <title>2027 사주 여행 카드</title>
 <meta name="claude:search" content="양력이나 음력 생년월일시를 입력하면 사주팔자와 오행을 계산해 2027년 정미년의 흐름을 풀어주고, 운이 맞는 여행지를 타로 카드처럼 뽑아주는 페이지입니다. 분홍 망토를 쓴 양 점술사가 안내하고, 금박 테두리의 라벤더 카드 세 장 중 하나를 고르면 카드가 하나로 합쳐져 크게 뒤집히며 여행지 풍경 일러스트가 나타납니다. 운세 카드, 타로 점, 여행지 추천 뽑기와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,6 +68,12 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .chk[hidden]{display:none}
 .chk input{width:20px;height:20px;accent-color:var(--pink)}
 .note{font-size:13px;color:var(--soft);margin:10px 0 0}
+.priv{display:flex;gap:6px;align-items:flex-start;font-size:13.5px;color:light-dark(#5a3b6e,#e6d3f5);background:light-dark(#f6efff,#2c2140);border-radius:10px;padding:8px 10px;margin:12px 0 0}
+.adbar{background:#fff1a8;color:#5a4300;text-align:center;font-size:14px;line-height:1.4;padding:7px 14px;word-break:keep-all}
+.adbar b{font-weight:700;margin-right:4px}
+.adnote{grid-column:1/-1;margin:0;font-size:13px;text-align:right;color:light-dark(#6b4a62,#f3cfe3)}
+.adnote b{background:#fff1a8;color:#5a4300;border-radius:5px;padding:1px 6px;margin-right:4px;font-weight:700}
+.warn{font-size:13.5px;color:light-dark(#7a4b12,#ffd9a0);background:light-dark(#fff6e2,#3a2a14);border-radius:10px;padding:8px 10px;margin:10px 0 0}
 .btn{font-family:Jua;font-size:19px;border:0;border-radius:16px;padding:12px 18px;min-height:50px;cursor:pointer;background:var(--pink);color:#fff;box-shadow:0 4px 0 #d45a85;width:100%;margin-top:18px;transition:transform .1s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d45a85}
 .btn.ghost{background:var(--panel);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
@@ -155,7 +177,7 @@ footer{padding:20px 0 34px;color:var(--soft);font-size:13px;text-align:center}
 @media(prefers-reduced-motion:reduce){.mys,.mascot .float,.ov.done .rays{animation:none}.inner{transition:none}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);gap:18px}.table{scroll-margin-top:12px}.result{grid-template-columns:minmax(0,1fr);grid-template-areas:"pick" "flow" "saju"}}
 @media(min-width:901px){.formcol .panel{position:sticky;top:16px}}
-@media(max-width:600px){header{padding-top:18px}.lede{font-size:15px;margin:8px 0 18px}.outro-in{grid-template-columns:minmax(0,1fr)}.outro-btns .btn{flex:1 1 100%}.outro .msg{text-align:center}.panel{padding:16px;border-radius:18px}.table{padding:18px 12px 20px;border-radius:20px}.table h2{font-size:22px}main{padding-block:16px 28px}.pk-act .btn{flex:1 1 100%}.top{grid-template-columns:minmax(0,1fr) 128px}.mascot{width:128px;height:112px}.bubble{display:none}.spread .cap .ct{display:none}.pk{grid-template-columns:90px minmax(0,1fr)}}
+@media(max-width:600px){header{padding-top:18px}.lede{font-size:15px;margin:8px 0 18px}.outro-in{grid-template-columns:minmax(0,1fr)}.outro-btns .btn{flex:1 1 100%}.outro .msg,.adnote{text-align:center}.panel{padding:16px;border-radius:18px}.table{padding:18px 12px 20px;border-radius:20px}.table h2{font-size:22px}main{padding-block:16px 28px}.pk-act .btn{flex:1 1 100%}.top{grid-template-columns:minmax(0,1fr) 128px}.mascot{width:128px;height:112px}.bubble{display:none}.spread .cap .ct{display:none}.pk{grid-template-columns:90px minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -165,6 +187,7 @@ footer{padding:20px 0 34px;color:var(--soft);font-size:13px;text-align:center}
   <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0c33" stop-opacity="0"/><stop offset=".55" stop-color="#1c0c33" stop-opacity=".6"/><stop offset="1" stop-color="#1c0c33" stop-opacity=".88"/></linearGradient>
   <symbol id="spk" viewBox="-10 -10 20 20"><path d="M0 -10 Q1.3 -1.3 10 0 Q1.3 1.3 0 10 Q-1.3 1.3 -10 0 Q-1.3 -1.3 0 -10Z"/></symbol>
 </defs></svg>
+<div class="adbar"><b>[광고]</b>제휴 링크가 포함된 페이지예요. 링크로 구매하면 운영자가 수수료를 받을 수 있어요.</div>
 <header>
   <svg class="deco" id="hdeco" aria-hidden="true"></svg>
   <div class="wrap top">
@@ -213,7 +236,7 @@ footer{padding:20px 0 34px;color:var(--soft);font-size:13px;text-align:center}
   <section class="formcol">
     <form class="panel" id="f" autocomplete="off">
       <h2>내 사주 입력</h2>
-      <label for="nm">이름 또는 닉네임</label>
+      <label for="nm">이름 또는 닉네임 <small style="color:var(--soft);font-weight:400">(선택)</small></label>
       <input type="text" id="nm" maxlength="12" placeholder="여행자">
       <label>달력</label>
       <div class="seg" role="radiogroup" aria-label="달력 종류">
@@ -229,9 +252,10 @@ footer{padding:20px 0 34px;color:var(--soft);font-size:13px;text-align:center}
       <label class="chk" id="leapRow" hidden><input type="checkbox" id="leap"> 윤달이에요</label>
       <p class="conv" id="conv" aria-live="polite"></p>
       <label for="bt">태어난 시간</label>
-      <input type="time" id="bt">
-      <label class="chk"><input type="checkbox" id="nt"> 태어난 시간을 몰라요</label>
-      <button class="btn" type="submit">사주 풀고 카드 섞기</button>
+      <input type="time" id="bt" disabled>
+      <label class="chk"><input type="checkbox" id="nt" checked> 시간을 몰라요 <small style="color:var(--soft)">(몰라도 풀려요)</small></label>
+      <button class="btn" type="submit" id="go">생년월일만으로 카드 뽑기</button>
+      <p class="priv"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;margin-top:2px"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="#9a7be0"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#9a7be0" stroke-width="2.4" fill="none"/></svg>입력한 정보는 서버로 보내지 않고, 내 기기에만 저장돼요.</p>
       <p class="note">음력은 양력으로 바꿔서 계산해요. 절기는 실제 절입 시각으로, 시간은 한국 표준시 30분 보정(1987·88년 서머타임 반영)으로 계산한 간이 풀이이며 재미로 봐 주세요.</p>
     </form>
   </section>
@@ -265,7 +289,8 @@ footer{padding:20px 0 34px;color:var(--soft);font-size:13px;text-align:center}
   <svg class="deco" id="odeco" aria-hidden="true"></svg>
   <div class="wrap outro-in">
     <div><h2>2027년, 좋은 기운 따라 떠나요</h2><p>친구의 행운 여행지도 궁금하다면 함께 뽑아 보고, 마음에 드는 곳은 특가로 미리 찜해 두세요.</p></div>
-    <div class="outro-btns"><button class="btn ghost" type="button" data-act="share">친구에게 공유하기</button><a class="btn deal" id="dealBottom" href="https://3ha.in/r/1045968" target="_blank" rel="noopener">여행 특가 보러가기</a></div>
+    <div class="outro-btns"><button class="btn ghost" type="button" data-act="share">친구에게 공유하기</button><a class="btn deal" id="dealBottom" href="https://3ha.in/r/1045968" target="_blank" rel="sponsored noopener">여행 특가 보러가기</a></div>
+    <p class="adnote"><b>광고</b>[여행 특가 보러가기]는 제휴 링크로, 구매 시 운영자가 수수료를 받을 수 있어요.</p>
     <p class="msg" aria-live="polite"></p>
   </div>
 </section>
@@ -278,8 +303,7 @@ footer{padding:20px 0 34px;color:var(--soft);font-size:13px;text-align:center}
     <p class="rv-k">2027년, 당신을 기다리는 여행지</p>
     <h2 id="rvName" style="font-size:clamp(28px,5vw,40px)"></h2>
     <p id="rvSub"></p>
-    <div class="rv-btns"><button class="btn" type="button" data-act="save" id="rvSave">카드 저장하기</button><a class="btn deal" id="rvDeal" href="#" target="_blank" rel="noopener">여행 특가 보러가기</a></div>
-    <div class="rv-btns"><button class="btn ghost" type="button" id="rvGo">풀이 보러 가기</button><button class="btn ghost" type="button" data-act="share">친구에게 공유</button><button class="btn ghost" type="button" id="rvAgain">다시 뽑기</button></div>
+    <div class="rv-btns"><button class="btn" type="button" data-act="save" id="rvSave">카드 저장하기</button><button class="btn ghost" type="button" id="rvGo">풀이 보러 가기</button><button class="btn ghost" type="button" id="rvAgain">다시 뽑기</button></div>
     <p class="msg rv-msg" aria-live="polite"></p>
   </div>
 </div>
@@ -288,7 +312,7 @@ footer{padding:20px 0 34px;color:var(--soft);font-size:13px;text-align:center}
   <div class="box"><div id="sheetBody"></div><button class="btn" type="button" id="sheetClose">닫기</button></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/lunar-javascript@1.7.8/lunar.js';s.onload=function(){window.__lunarLate&&window.__lunarLate()};document.head.appendChild(s)"></script>
 <script>
 {
 const ST="甲乙丙丁戊己庚辛壬癸",STK="갑을병정무기경신임계",BR="子丑寅卯辰巳午未申酉戌亥",BRK="자축인묘진사오미신유술해";
@@ -436,9 +460,13 @@ function saju(y,m,d,time){
     let t=time[0]*60+time[1]-off;
     if(t<0){t+=1440;J-=1}
     if(t>=23*60)J+=1;
-    hour=Math.floor((t/60+1)/2)%12}
+    hour=Math.floor((t/60+1)/2)%12;
+    const edge=(t+60)%120;var hEdge=edge<=10||edge>=110}
   const di=((J+49)%60+60)%60,ds=di%10,db=di%12;
   const p={y:[ys,yb],m:[ms,mb],d:[ds,db]};
+  /* how close the date is to a month-term boundary (approximate term days) */
+  const near=Math.abs(d-bound[m-1])<=1;
+  p.warn={hour:!!hEdge,term:near,exact:!!window.Solar};
   /* exact solar-term boundaries from lunar-javascript when it loaded (its term times are UTC+8 = KST-1h) */
   try{if(window.Solar){const hh=time?time[0]:12,mm=time?time[1]:0,s0=Solar.fromYmdHms(y,m,d,hh,mm,0);
     const ec=Solar.fromJulianDay(s0.getJulianDay()-1/24).getLunar().getEightChar(),gz=x=>[ST.indexOf(x[0]),BR.indexOf(x[1])];
@@ -456,7 +484,16 @@ function analyse(p){
   return {cnt,me,strong,main:cand[0],sub:cand[1],lack:ORDER.filter(e=>cnt[e]===0)};
 }
 function weight(e){if(e===S.a.main)return 6;if(e===S.a.sub)return 3;if(S.a.lack.includes(e))return 2;return 1}
-function drawThree(){const pool=D.slice(),out=[];while(out.length<3){const tw=pool.reduce((s,x)=>s+weight(x.e),0);let r=Math.random()*tw,i=0;for(;i<pool.length;i++){r-=weight(pool[i].e);if(r<=0)break}out.push(pool.splice(Math.min(i,pool.length-1),1)[0])}return out}
+function drawThree(){const pool=D.slice(),out=[];
+  /* at least one card always carries the element this saju needs most */
+  const mains=pool.filter(x=>x.e===S.a.main);if(mains.length){const f=mains[Math.floor(Math.random()*mains.length)];pool.splice(pool.indexOf(f),1);out.push(f)}
+  while(out.length<3){const tw=pool.reduce((s,x)=>s+weight(x.e),0);let r=Math.random()*tw,i=0;for(;i<pool.length;i++){r-=weight(pool[i].e);if(r<=0)break}out.push(pool.splice(Math.min(i,pool.length-1),1)[0])}
+  for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+function whyLine(c){const a=S.a,e=EL[c.e];
+  if(c.e===a.main)return `${e} 기운이 가장 필요한 당신에게`;
+  if(c.e===a.sub)return `${e} 기운이 힘을 보태 줄 당신에게`;
+  if(a.lack.includes(c.e))return `비어 있는 ${e} 기운을 채워 줄 곳`;
+  return `새로운 ${e} 기운을 만나는 행운 카드`}
 const nm=()=>($("nm").value.trim()||"여행자");
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const cap=c=>`<div class="cap"><span class="el ${c.e}">${EL[c.e]}</span><span class="nm">${esc(c.n)}</span><span class="ct">${esc(c.c)} · ${esc(c.k)}</span></div>`;
@@ -466,7 +503,8 @@ const inner=(c,i,uid)=>`<div class="inner"><div class="face back">${backSvg(i)}<
 const FAN=["rotate(-8deg) translateY(18px)","translateY(-4px)","rotate(8deg) translateY(18px)"];
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function renderSpread(anim){
-  $("spread").innerHTML=cards.map((c,i)=>`<button class="card${chosen===i?" up":""}${chosen>=0&&chosen!==i?" dim":""}" data-i="${i}" aria-label="${chosen===i?esc(c.n)+" 카드":(i+1)+"번째 카드 뽑기"}">${inner(c,i,"c"+i)}</button>`).join("");
+  /* before the saju is read, cards carry only their backs: no destination is in the page yet */
+  $("spread").innerHTML=cards.map((c,i)=>`<button class="card${chosen===i?" up":""}${chosen>=0&&chosen!==i?" dim":""}" data-i="${i}" aria-label="${chosen===i?esc(c.n)+" 카드":(i+1)+"번째 카드 뽑기"}">${unlocked&&c?inner(c,i,"c"+i):`<div class="inner"><div class="face back">${backSvg(i)}</div><div class="face front"></div></div>`}</button>`).join("");
   if(anim&&!RM())[...$("spread").children].forEach((el,i)=>{const w=el.offsetWidth+16;el.animate([{transform:`translateX(${(1-i)*w}px) rotate(${(i-1)*14}deg) scale(.9)`,opacity:.2},{transform:`translateX(${(1-i)*w}px) rotate(${(1-i)*10}deg) scale(.95)`,opacity:1,offset:.45},{transform:FAN[i]}],{duration:820,delay:i*90,easing:"cubic-bezier(.3,1.3,.5,1)"})});
 }
 async function choose(i){
@@ -483,7 +521,7 @@ async function choose(i){
 function reveal(src){
   const c=cards[chosen],ov=$("ov"),big=$("big");
   big.className="big";big.innerHTML=inner(c,chosen,"bg");
-  $("rvName").textContent=c.n;$("rvSub").textContent=`${c.c} · ${c.k} · ${c.d}`;$("rvDeal").href=dealUrl(c);note("");
+  $("rvName").textContent=c.n;$("rvSub").textContent=`${whyLine(c)} · ${c.c} · ${c.k}`;note("");
   ov.hidden=false;ov.classList.remove("done");document.body.style.overflow="hidden";
   const done=()=>{ov.classList.add("done");$("rvSave").focus();$("bubble").textContent=`${c.n}! 좋은 기운이 보여요`};
   if(RM()){big.classList.add("up");done();return}
@@ -520,6 +558,10 @@ function renderSaju(){
    <p>${f[1]}</p>
    <div class="chips"><span class="chip">필요한 오행 ${EL[a.main]} · ${EL[a.sub]}</span>${a.lack.length?`<span class="chip">비어 있는 오행 ${a.lack.map(e=>EL[e]).join(", ")}</span>`:""}<span class="chip">추천 여행 시기 ${SEASON[a.main]}</span></div>
    <p>${good?"2027년 정미년의 불과 흙 기운이 내게 필요한 쪽과 겹쳐서, 떠나는 것 자체가 운을 밀어 주는 해예요.":"정미년은 불과 흙이 강한 해라, 내게 필요한 "+EL[a.main]+" 기운을 여행지에서 채워 오면 균형이 맞아요."}</p>`;
+  const w=p.warn||{},ws=[];
+  if(w.term)ws.push(w.exact?"절기가 바뀌는 날 근처에 태어났어요. 실제 절입 시각으로 계산했지만, 태어난 시각이 정확하지 않으면 월주(2월 초라면 연주도)가 달라질 수 있어요.":"절기가 바뀌는 날 근처에 태어났어요. 정확한 절기 도구를 불러오지 못해 평균 날짜로 계산해서, 하루 차이로 월주(2월 초라면 연주도)가 달라질 수 있어요.");
+  if(w.hour)ws.push("태어난 시각이 시주가 바뀌는 경계 근처라, 몇 분 차이로 시주가 달라질 수 있어요.");
+  if(ws.length)$("flow").insertAdjacentHTML("beforeend",ws.map(t=>`<p class="warn">${t}</p>`).join(""));
 }
 function renderPick(){
   const el=$("pick");
@@ -528,7 +570,7 @@ function renderPick(){
   const why=c.e===a.main?"내 사주에 가장 필요한 기운을 채워 주는 곳":c.e===a.sub?"부족한 힘을 한 번 더 보태 주는 곳":a.lack.includes(c.e)?"사주에 비어 있는 오행을 채워 주는 곳":"새로운 기운을 맛보는 의외의 행운 카드";
   el.innerHTML=`<div class="pk"><div class="thumb">${scene(c,"th")}</div><div><h3>${esc(c.n)} · ${esc(c.k)}</h3><p>${esc(c.d)}</p><p><b>${EL[c.e]}</b>의 여행지, ${why}이에요.</p>
    <dl><dt>추천 시기</dt><dd>2027년 ${SEASON[a.main]} (${EL[a.main]} 기운의 달)</dd><dt>행운의 활동</dt><dd>${esc(c.t)}</dd><dt>행운 아이템</dt><dd>${esc(c.x)}</dd></dl></div></div>
-   <div class="pk-act"><a class="btn deal" href="${esc(dealUrl(c))}" target="_blank" rel="noopener">여행 특가 보러가기</a><button class="btn" type="button" data-act="save">카드 이미지 저장</button><button class="btn ghost" type="button" data-act="share">친구에게 공유</button></div><p class="msg" aria-live="polite"></p>`;
+   <div class="pk-act"><button class="btn" type="button" data-act="save">카드 저장하기</button><button class="btn ghost" type="button" data-act="again">다시 뽑기</button></div><p class="msg" aria-live="polite"></p>`;
 }
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="8" fill="#fff" opacity=".9"/><circle cx="9.5" cy="8.5" r="2.2" fill="#fff"/><path d="M7 19h10l-1.5 3h-7z" fill="#ffd45e"/><path d="M12 7l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#9a7be0"/></svg>';
 function renderLocked(){
@@ -577,7 +619,9 @@ $("rvAgain").addEventListener("click",()=>closeReveal(true));
 $("ov").addEventListener("click",e=>{if(e.target===$("ov")&&$("ov").classList.contains("done"))closeReveal(false)});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("sheet").hidden){closeSheet();return}if($("ov").classList.contains("done"))closeReveal(false)});
 $("f").addEventListener("submit",e=>{e.preventDefault();if(busy)return;run(true);if(!$("conv").classList.contains("err")&&matchMedia("(max-width:900px)").matches)$("table").scrollIntoView({behavior:RM()?"auto":"smooth",block:"start"})});
-$("nt").addEventListener("change",()=>{$("bt").disabled=$("nt").checked});
+function syncTime(){$("bt").disabled=$("nt").checked;$("go").textContent=$("nt").checked?"생년월일만으로 카드 뽑기":"사주 풀고 카드 뽑기"}
+$("nt").addEventListener("change",()=>{syncTime();if(!$("nt").checked)$("bt").focus()});
+window.__lunarLate=()=>{if(unlocked&&chosen<0&&!busy)run(false)};
 $("calS").addEventListener("change",syncCal);$("calL").addEventListener("change",syncCal);
 $("copy").addEventListener("click",async()=>{
   if(!S)return;const p=S.p,a=S.a;
@@ -590,7 +634,6 @@ $("copy").addEventListener("click",async()=>{
 const IN_CLAUDE=!!window.claude||/claude|anthropic/i.test(location.hostname);
 const SHARE_URL=(!IN_CLAUDE&&/^https?:$/.test(location.protocol))?location.origin+location.pathname:"https://claude.ai/artifact/Q8mXTAC3oCWTH9HHrgKAyY";
 const DEAL_URL="https://3ha.in/r/1045968";
-const dealUrl=c=>DEAL_URL;
 const ELC={wood:"#3fae6f",fire:"#ff5c62",earth:"#e09a2f",metal:"#8f9bb0",water:"#3f86e6"};
 function note(m){document.querySelectorAll(".msg").forEach(e=>e.textContent=m)}
 let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use("downloads")}catch(e){}})();
@@ -603,12 +646,16 @@ async function cardPng(c){
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   x.save();x.beginPath();if(x.roundRect)x.roundRect(0,0,W,H,48);else x.rect(0,0,W,H);x.clip();x.drawImage(img,0,0,W,H);x.restore();
   x.textAlign="center";x.textBaseline="middle";x.shadowColor="rgba(20,5,40,.6)";x.shadowBlur=14;
-  x.fillStyle="#ffe9a8";x.font="40px Jua, sans-serif";x.fillText(`${nm()}님의 2027 행운 여행지`,W/2,1430);
+  x.fillStyle="#ffe9a8";x.font="40px Jua, sans-serif";x.fillText(`${nm()}님의 2027 행운 여행지`,W/2,1380);
   x.shadowBlur=0;x.font="38px Jua, sans-serif";const lab=EL[c.e],lw=x.measureText(lab).width+56;
-  x.fillStyle=ELC[c.e];x.beginPath();if(x.roundRect)x.roundRect(W/2-lw/2,1478,lw,58,29);else x.rect(W/2-lw/2,1478,lw,58);x.fill();
-  x.fillStyle="#fff";x.fillText(lab,W/2,1508);
-  x.shadowBlur=16;x.font="92px Jua, sans-serif";x.fillText(c.n,W/2,1610,W-160);
-  x.font="40px 'Gowun Dodum', sans-serif";x.fillText(`${c.c} · ${c.k}`,W/2,1700,W-160);
+  x.fillStyle=ELC[c.e];x.beginPath();if(x.roundRect)x.roundRect(W/2-lw/2,1426,lw,58,29);else x.rect(W/2-lw/2,1426,lw,58);x.fill();
+  x.fillStyle="#fff";x.fillText(lab,W/2,1456);
+  x.shadowBlur=16;x.font="92px Jua, sans-serif";x.fillText(c.n,W/2,1556,W-160);
+  x.font="40px 'Gowun Dodum', sans-serif";x.fillText(`${c.c} · ${c.k}`,W/2,1640,W-160);
+  /* why this place: one line so a shared story still makes sense */
+  x.shadowBlur=0;const why=`${whyLine(c)} · 추천 시기 ${SEASON[S.a.main]}`;x.font="36px Jua, sans-serif";
+  const ww=Math.min(x.measureText(why).width+72,W-100);x.fillStyle="rgba(255,233,168,.95)";x.beginPath();if(x.roundRect)x.roundRect(W/2-ww/2,1694,ww,72,36);else x.rect(W/2-ww/2,1694,ww,72);x.fill();
+  x.fillStyle="#4a1640";x.fillText(why,W/2,1731,W-150);
   return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("blob")),"image/png"));
 }
 function sheet(node){const b=$("sheetBody");b.replaceChildren(node);$("sheet").hidden=false;$("sheetClose").focus()}
@@ -628,7 +675,7 @@ async function share(){
   try{await navigator.clipboard.writeText(txt);note("공유 문구와 링크를 복사했어요. 친구에게 붙여넣어 보내 주세요.")}
   catch(e){const d=document.createElement("div"),p=document.createElement("p"),t=document.createElement("textarea");p.textContent="아래 문구를 복사해서 친구에게 보내 주세요.";t.value=txt;t.readOnly=true;d.append(p,t);sheet(d);t.select()}
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;if(b.dataset.act==="save")saveCard();else if(b.dataset.act==="share")share()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;if(b.dataset.act==="save")saveCard();else if(b.dataset.act==="share")share();else if(b.dataset.act==="again"){shuffle();$("table").scrollIntoView({behavior:RM()?"auto":"smooth",block:"start"})}});
 function closeSheet(){const im=$("sheetBody").querySelector("img");if(im&&im.src.startsWith("blob:"))URL.revokeObjectURL(im.src);$("sheetBody").replaceChildren();$("sheet").hidden=true}
 $("sheetClose").addEventListener("click",closeSheet);
 $("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
@@ -640,11 +687,12 @@ $("by").placeholder="1995";$("bm").placeholder="3";$("bdd").placeholder="15";
 $("dealBottom").href=DEAL_URL;deco("odeco",14,"outro","#fff6d0");
 if(saved&&saved.bd){
   const bp=String(saved.bd).split("-");
-  $("nm").value=saved.nm||"";$("by").value=+bp[0]||"";$("bm").value=+bp[1]||"";$("bdd").value=+bp[2]||"";$("bt").value=saved.bt||"";$("nt").checked=!!saved.nt;$("bt").disabled=!!saved.nt;
+  $("nm").value=saved.nm||"";$("by").value=+bp[0]||"";$("bm").value=+bp[1]||"";$("bdd").value=+bp[2]||"";$("bt").value=saved.bt||"";$("nt").checked=!!saved.nt||!saved.bt;
   $(saved.cal==="l"?"calL":"calS").checked=true;$("leap").checked=!!saved.leap;syncCal();
   run(false);
 }
-if(!unlocked){syncCal();cards=D.slice(0,3);chosen=-1;renderSpread(false);renderLocked()}
+syncTime();
+if(!unlocked){syncCal();cards=[null,null,null];chosen=-1;renderSpread(false);renderLocked()}
 }
 </script>
 </body>
