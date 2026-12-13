@@ -85,7 +85,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .outro h2{font-size:clamp(26px,3.6vw,36px);color:light-dark(#4a1640,#ffe2ef)}
 .outro p{margin:6px 0 0;color:light-dark(#5a2a4e,#f3cfe3)}
 .outro-btns{display:flex;flex-wrap:wrap;gap:12px}
-.outro-btns .btn{width:auto;margin:0;min-width:200px}
+.outro-btns .btn{width:auto;margin:0;min-width:190px}
+.btn.ig{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ig .igi{width:22px;height:22px;flex:none}
+.byline{grid-column:1/-1;margin:-6px 0 0;font-size:13px;text-align:right;color:light-dark(#6b4a62,#f3cfe3)}
+.byline a{color:light-dark(#b0336f,#ffb3d1);font-weight:700;text-decoration:none}
+.byline a:hover{text-decoration:underline}
 .outro .msg{grid-column:1/-1;margin:0;text-align:right;color:light-dark(#5a2a4e,#f3cfe3)}
 .mys{background:linear-gradient(135deg,#c7b0f3,#ffb8d0 60%,#ffe3a3);background-size:200% 200%;animation:shim 4s ease-in-out infinite}
 @keyframes shim{50%{background-position:100% 100%}}
@@ -177,7 +182,7 @@ footer{padding:20px 0 34px;color:var(--soft);font-size:13px;text-align:center}
 @media(prefers-reduced-motion:reduce){.mys,.mascot .float,.ov.done .rays{animation:none}.inner{transition:none}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);gap:18px}.table{scroll-margin-top:12px}.result{grid-template-columns:minmax(0,1fr);grid-template-areas:"pick" "flow" "saju"}}
 @media(min-width:901px){.formcol .panel{position:sticky;top:16px}}
-@media(max-width:600px){header{padding-top:18px}.lede{font-size:15px;margin:8px 0 18px}.outro-in{grid-template-columns:minmax(0,1fr)}.outro-btns .btn{flex:1 1 100%}.outro .msg,.adnote{text-align:center}.panel{padding:16px;border-radius:18px}.table{padding:18px 12px 20px;border-radius:20px}.table h2{font-size:22px}main{padding-block:16px 28px}.pk-act .btn{flex:1 1 100%}.top{grid-template-columns:minmax(0,1fr) 128px}.mascot{width:128px;height:112px}.bubble{display:none}.spread .cap .ct{display:none}.pk{grid-template-columns:90px minmax(0,1fr)}}
+@media(max-width:600px){header{padding-top:18px}.lede{font-size:15px;margin:8px 0 18px}.outro-in{grid-template-columns:minmax(0,1fr)}.outro-btns .btn{flex:1 1 100%}.outro .msg,.adnote,.byline{text-align:center}.panel{padding:16px;border-radius:18px}.table{padding:18px 12px 20px;border-radius:20px}.table h2{font-size:22px}main{padding-block:16px 28px}.pk-act .btn{flex:1 1 100%}.top{grid-template-columns:minmax(0,1fr) 128px}.mascot{width:128px;height:112px}.bubble{display:none}.spread .cap .ct{display:none}.pk{grid-template-columns:90px minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -288,9 +293,10 @@ footer{padding:20px 0 34px;color:var(--soft);font-size:13px;text-align:center}
 <section class="outro">
   <svg class="deco" id="odeco" aria-hidden="true"></svg>
   <div class="wrap outro-in">
-    <div><h2>2027년, 좋은 기운 따라 떠나요</h2><p>친구의 행운 여행지도 궁금하다면 함께 뽑아 보고, 마음에 드는 곳은 특가로 미리 찜해 두세요.</p></div>
-    <div class="outro-btns"><button class="btn ghost" type="button" data-act="share">친구에게 공유하기</button><a class="btn deal" id="dealBottom" href="https://3ha.in/r/1045968" target="_blank" rel="sponsored noopener">여행 특가 보러가기</a></div>
+    <div><h2>2027년, 좋은 기운 따라 떠나요</h2><p>친구와 함께 뽑아 보고, 마음에 드는 곳은 특가로 찜하고, 여행 꿀팁은 니나픽에서 챙겨 가세요.</p></div>
+    <div class="outro-btns"><button class="btn ghost" type="button" data-act="share">친구에게 공유하기</button><a class="btn deal" id="dealBottom" href="https://3ha.in/r/1045968" target="_blank" rel="sponsored noopener">여행 특가 보러가기</a><a class="btn ghost ig" href="https://www.instagram.com/_nina.pick/" target="_blank" rel="noopener" aria-label="여행 꿀팁 보러가기, 니나픽 인스타그램 열기"><svg class="igi" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#962fbf"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#igg)" stroke-width="2.4"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="url(#igg)" stroke-width="2.4"/><circle cx="17.4" cy="6.6" r="1.4" fill="#d62976"/></svg>여행 꿀팁 보러가기</a></div>
     <p class="adnote"><b>광고</b>[여행 특가 보러가기]는 제휴 링크로, 구매 시 운영자가 수수료를 받을 수 있어요.</p>
+    <p class="byline"><a href="https://www.instagram.com/_nina.pick/" target="_blank" rel="noopener">@_nina.pick</a> 니나픽이 만들었어요</p>
     <p class="msg" aria-live="polite"></p>
   </div>
 </section>
